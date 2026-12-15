@@ -38,8 +38,7 @@ svg{width:1.25em;height:1.25em;display:block;fill:none;stroke:currentColor;strok
 .opening #stage .shade{opacity:0;transition:none}
 .opening .ribbon{animation-play-state:paused}
 .opening .ticker{transition:none}
-main{height:570vh;height:calc(100dvh + 470svh);position:relative}
-.experience{height:100vh;height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;overflow:hidden}
+.experience{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .stage{position:relative;isolation:isolate;min-height:0;flex:1;background:#2e0b13;overflow:hidden}
 #photography,.shade{position:absolute;inset:0;pointer-events:none}
 #photography{background:linear-gradient(#431923,#340e16 45%,#250913);overflow:hidden;z-index:-3}
@@ -73,8 +72,9 @@ nav{gap:clamp(4px,.65vw,22px)}
 nav>*{display:flex;align-items:center;justify-content:center;min-height:40px;gap:.42em;font-size:clamp(13px,1.02vw,18px);line-height:1.2;font-weight:650;padding:.75em 1.05em;white-space:nowrap;transition:color .25s;color:#fff7e9ea}
 nav svg{width:1em;height:1em;stroke-width:2}
 nav>*:hover{color:var(--gold)}
-nav .home-link{padding-inline:1.4em;color:#350916;background:linear-gradient(112deg,#e5b459,#ffdb91 56%,#e0ad54);border-radius:32px;box-shadow:0 3px 16px #f5b54427,inset 0 1px #fff1b5a3;font-weight:800}
-nav .home-link:hover{color:#621431}
+nav [aria-current]{color:#350916;background:linear-gradient(112deg,#e5b459,#ffdb91 56%,#e0ad54);border-radius:32px;box-shadow:0 3px 16px #f5b54427,inset 0 1px #fff1b5a3;font-weight:800}
+nav [aria-current]:hover{color:#621431}
+nav .home-link{padding-inline:1.4em}
 .utilities{gap:clamp(7px,.7vw,14px)}
 .round,.mobile-menu{position:relative;display:grid;place-items:center;width:clamp(39px,3.02vw,54px);aspect-ratio:1;border-radius:100%;border:1px solid #f6dfb14f;background:#fef1cb0b;transition:background .25s,border-color .25s,transform .25s}
 .round:not(:disabled):hover,.mobile-menu:hover{border-color:#f4cc7b;background:#fcdfa12b;transform:translateY(-2px)}
@@ -328,6 +328,5 @@ button.menu-entry{font-size:24px;font-weight:650;letter-spacing:-.05em;padding:1
 @media(max-width:550px) and (orientation:landscape){.meter{display:none}}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important;animation:none!important}
-  main{height:calc(100dvh + 390svh)}
   .scroll-hint,#tickerToggle{display:none}
 }

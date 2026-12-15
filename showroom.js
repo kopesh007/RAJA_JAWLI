@@ -3,6 +3,10 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const main = $('home'), stage = $('stage'), photo = $('photography');
+  const viewport = main.querySelector('.viewport'), screens = $('screens');
+  const experience = main.querySelector('.experience'), archive = $('collections');
+  const topbar = viewport.querySelector('.topbar');
+  const homeLink = main.querySelector('.home-link'), archiveLink = main.querySelector('nav [data-action="archive"]');
   const video = $('walk'), still = $('still');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const limited = navigator.connection?.saveData;
@@ -20,10 +24,9 @@
   // Anchor each scene to its visual landmark. Distance follows the walk,
   // including the seated turn, with no stationary span behind the headline.
   const exteriorStop = .055, doorway = .225;
-  const inside = .37, welcomeStop=inside;
+  const inside = .37;
   const stops = [inside,.515,.69,1];
   const frames = [116,150,194,300];
-  const walkPosition = p => clamp((p-inside)/(1-inside));
   function segment(p) {
     const i=p<stops[1] ? 0 : p<stops[2] ? 1 : 2;
     return i+clamp((p-stops[i])/(stops[i+1]-stops[i]));
@@ -38,17 +41,19 @@
     return mix(landmarks[i],landmarks[i+1],smooth(t))+
       length*t*(1-t)*((1-t)*rates[i]-t*rates[i+1]);
   };
-  let current = -1, progress = 0, target = 0, scrollRange, w, h, ribbonHeight;
+  let current = -1, progress = 0, stepSize, overflow, w, h, ribbonHeight;
   const surface = $('walkFrames');
   let player, framePosition=52, paintedFrame=52;
-  let desiredFrame = 52, failed = false, animation, ticking = false, lastTime;
+  let desiredFrame = 52, failed = false, guided = false, ticking = false, lastTime;
   let poster = 'exterior', cue = '';
   function measure() {
     paintedMs = -1;
     w = stage.clientWidth;
     h = stage.clientHeight;
     ribbonHeight = ticker.offsetHeight;
-    scrollRange = Math.max(1, main.offsetHeight - main.firstElementChild.offsetHeight);
+    stepSize = $('travel').offsetHeight / last;
+    overflow = Math.max(0, archive.offsetHeight - viewport.offsetHeight);
+    main.style.setProperty('--extra-height',overflow+'px');
   }
 
   // Keep the entire sign and doorway in the phone crop before following the model.
@@ -106,9 +111,9 @@
     $('number').textContent = '0'+(1+i);
     $('backScene').disabled = false;
     $('backScene').setAttribute('aria-label',i===0?'Return to the building':'Previous scene');
-    $('nextScene').setAttribute('aria-label',i===3?'Return to the entrance':'Next scene');
-    $('nextScene').querySelector('use').setAttribute('href',i===3?'#return':'#arrow');
-    $('scrollHint').hidden = i!==0 && !animation?.tour;
+    $('nextScene').setAttribute('aria-label',i===3?'Explore collections':'Next scene');
+    $('nextScene').querySelector('use').setAttribute('href',i===3?'#down':'#arrow');
+    $('scrollHint').hidden = i!==0 && !guided;
     $('sceneStatus').textContent = 'Scene '+(i+1)+' of 4. '+chapters[i].querySelector('h1,h2').textContent;
   }
 
@@ -126,7 +131,7 @@
     curtain.hidden = !active || !textured;
     drape.hidden = fabricMs>=coverMs;
     drape.style.opacity = textured ? 1 : 1-smooth(fabricMs/coverMs);
-    const hint = 1-smooth(fabricMs/220);
+    const hint = 1-smooth(fabricMs/220) + smooth((fabricMs-fullMs+200)/200);
     advance.style.setProperty('--hint',hint);
     advance.style.pointerEvents = hint>.15 ? 'auto' : 'none';
     if (!active || !textured) return;
@@ -159,12 +164,17 @@
 
   function entrance(p) {
     const opening = p<inside;
-    if (main.inert!==opening) {
+    if (main.inert!==opening || root.classList.contains('opening')!==opening) {
       root.classList.toggle('opening',opening);
       main.inert = opening;
     }
     if (!opening) return;
     paintFabric();
+    if (fabricMs===fullMs) {
+      const visible = 1-smooth((p-exteriorStop)/.05);
+      advance.style.setProperty('--hint',visible);
+      advance.style.pointerEvents=visible>.15 ? 'auto':'none';
+    }
     const outside = fabricMs>=coverMs;
     const next = outside ? 'Enter the showroom' : 'Scroll to enter';
     if (cue!==next) {
@@ -188,8 +198,7 @@
     const walk = segment(progress)/3;
     changeScene(walk < .155 ? 0 : walk < .49 ? 1 : walk < .85 ? 2 : 3);
     stage.style.setProperty('--progress', .25+.75*walk);
-    // As the silk drops, move through the wide view toward the scroll position.
-    // Even a single wheel tick reveals a moving facade instead of a still poster.
+    // A single wheel tick reveals the facade while the silk is still falling.
     const release = clamp((fabricMs-coverMs)/fallMs);
     framePosition = mix(52,at(progress),smooth(release));
     desiredFrame = Math.round(framePosition);
@@ -253,104 +262,153 @@
     else loadVideo();
   }
 
+  // Each native scroll interval requests one more scene. Distances never
+  // enter the playback clock, including when a fling spans several scenes.
+  const walkMs = 5680, handoffMs = 1200;
+  const walkEnd = fullMs + walkMs;
+  const beats = [0,fullMs,...stops.map(p=>fullMs+walkMs*(p-exteriorStop)/(1-exteriorStop)),walkEnd+handoffMs];
+  const last = beats.length-1;
+  let time = 0, goal = 0, nativeY = 0, extra = 0, shortcut = false, focusTitle = false;
+  let shownOffset = -1;
+
+  function sceneAt(t,dir) {
+    const i = beats.findIndex(ms=>ms>=t);
+    return dir>0 ? i : beats[i]===t ? i : i-1;
+  }
+  function syncScroll(index) {
+    // Commit only at a stop. This leaves touch inertia and pinch zoom native.
+    const y = Math.round(index*stepSize + (index===last ? extra : 0));
+    if (Math.abs(scrollY-y)>.5) window.scrollTo(0,y);
+    nativeY = window.scrollY;
+  }
+  function handoff(u) {
+    const browsing = u===1, moving = u>0 && !browsing;
+    const offset = smooth(u)*(h+ribbonHeight+extra);
+    if (shownOffset!==offset) {
+      screens.style.transform = offset ? 'translate3d(0,'+(-offset)+'px,0)' : '';
+      shownOffset=offset;
+    }
+    viewport.classList.toggle('changing',moving);
+    viewport.classList.toggle('browsing',browsing);
+    viewport.classList.toggle('past-heading',browsing && extra>18);
+    topbar.inert=moving || (browsing && extra>18);
+    archive.classList.toggle('revealed',u>.31);
+    experience.inert = u>0;
+    archive.inert = !browsing;
+    if (browsing!==archiveLink.hasAttribute('aria-current')) {
+      (browsing ? homeLink : archiveLink).removeAttribute('aria-current');
+      (browsing ? archiveLink : homeLink).setAttribute('aria-current','page');
+    }
+    if (browsing && focusTitle) {
+      focusTitle=false;
+      $('archiveTitle').focus({preventScroll:true});
+    }
+  }
+  function present() {
+    const u = clamp((time-walkEnd)/handoffMs);
+    if (u===1 || time<walkEnd) shortcut=false;
+    if (!shortcut) {
+      fabricMs = Math.min(time,fullMs);
+      const p = time<fullMs ? exteriorStop*smooth(time/fullMs) :
+        mix(exteriorStop,1,clamp((time-fullMs)/walkMs));
+      if (p!==progress || time<=fullMs || paintedMs===-1) render(p);
+    }
+    handoff(u);
+  }
   function stop() {
-    const guided = animation?.tour;
-    animation = null;
     if (!guided) return;
+    guided=false;
+    goal=time;
     stage.classList.remove('guided');
     $('scrollHint').hidden = current!==0;
     $('scrollHint').setAttribute('aria-label','Scroll to explore the showroom');
     tourBtn.querySelector('span').textContent = 'Store Tour';
     tourBtn.querySelector('use').setAttribute('href','#arrow');
+    syncScroll(sceneAt(time,1));
   }
   function tick(now) {
-    ticking = false;
-    const dt = Math.max(1,Math.min(60, now - (lastTime || now-16)));
-    lastTime = now;
-    if (animation) {
-      const t = clamp((now-animation.start)/animation.duration);
-      const eased = animation.tour ? t : smooth(t);
-      target = mix(animation.from,animation.to,eased);
-      window.scrollTo(0,Math.round(scrollRange*target));
-      if (t===1) stop();
+    ticking=false;
+    const dt=Math.max(0,Math.min(80,now-(lastTime ?? now)));
+    lastTime=now;
+    const stride=guided ? dt*(walkEnd-beats[2])/9600 : dt;
+    if (motion.matches || Math.abs(goal-time)<=stride) time=goal;
+    else time+=Math.sign(goal-time)*stride;
+    present();
+    if (time!==goal) queue();
+    else {
+      lastTime=undefined;
+      if (guided) stop();
+      if (beats.includes(time)) syncScroll(beats.indexOf(time));
     }
-    // One gesture releases the whole cloth. Further scroll input is retained
-    // while it falls, so fast swipes still show the building on the way in.
-    const endMs = target>0 ? fullMs : 0;
-    if (motion.matches) fabricMs = endMs;
-    else fabricMs = Math.min(fullMs,Math.max(0,fabricMs+(target>0 ? dt : -dt)));
-    const falling = fabricMs<fullMs && target>0;
-    const destination = falling ? Math.min(target,exteriorStop) : target;
-    const distance = destination-progress;
-    const direct = motion.matches || animation || Math.abs(distance)<.00004;
-    let next = direct ? destination : mix(progress,destination,1-Math.exp(-dt/76));
-    if (!motion.matches && !animation && progress<doorway && distance>0) {
-      next = Math.min(next,progress+dt*.00038);
-    }
-    if (!direct && progress>=doorway && target>0) {
-      // A wheel detent should move several consecutive pictures, not skip
-      // straight to the last one. Catch up more quickly on a large swipe.
-      const speed = .17 + Math.abs(distance)*1.65;
-      const stride = Math.min(Math.abs(distance)*(1-Math.exp(-dt/82)),speed*dt/1000);
-      next = progress + Math.sign(distance)*stride;
-    }
-    render(next);
-    if (animation || fabricMs!==endMs || Math.abs(target-progress)>.00003) queue();
-    else lastTime = 0;
   }
   function queue() {
-    if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+    if (!ticking) { ticking=true; requestAnimationFrame(tick); }
   }
-  function jump(p, tour=false) {
-    stop();
-    target = clamp(p);
-    if (motion.matches) {
-      window.scrollTo(0,Math.round(scrollRange*target));
-      fabricMs = target>0 ? fullMs : 0;
-      render(target);
-      return;
-    }
-    animation = {
-      start:performance.now(), from:progress, to:target, tour,
-      duration:tour ? 9600*(1-walkPosition(progress)) : 480+Math.abs(progress-target)*850
-    };
-    if (tour) {
-      stage.classList.add('guided');
-      $('scrollHint').hidden = false;
-      $('scrollHint').setAttribute('aria-label','Pause tour');
-      tourBtn.querySelector('span').textContent = 'Pause Tour';
-      tourBtn.querySelector('use').setAttribute('href','#pause');
-    }
+  function requestScene(index) {
+    goal=beats[Math.max(0,Math.min(index,last))];
+    if (goal<beats[last]) focusTitle=false;
+    archive.classList.remove('instant');
     queue();
   }
-  function tour(restart=false) {
-    if (animation?.tour && !restart) { stop(); return; }
-    if (restart || progress>.985) {
-      render(welcomeStop);
-      window.scrollTo(0,Math.round(scrollRange*welcomeStop));
+  function browse() {
+    stop();
+    extra=0;
+    focusTitle=true;
+    if (time<walkEnd) {
+      // Keep the current photograph in place while the gallery comes up.
+      shortcut=true;
+      time=walkEnd;
     }
-    jump(1,true);
+    requestScene(last);
+    syncScroll(last);
   }
-  function step(delta) {
-    const position = animation && !animation.tour ? animation.to : Math.max(progress,target);
-    if (position < inside) {
-      const stopAt = delta>0 ? (position===0 ? exteriorStop : welcomeStop) :
-        (position>exteriorStop+.002 ? exteriorStop : 0);
-      jump(stopAt);
-      return;
+  function tour(restart=false) {
+    if (guided && !restart) { stop(); return; }
+    if (restart || time>=walkEnd-90) {
+      time=beats[2];
+      extra=0;
+      present();
+      syncScroll(2);
     }
-    const from = animation && !animation.tour ? Math.round(segment(position)) : current;
-    const next = from+delta;
-    jump(next<0 ? exteriorStop : next>3 ? 0 : stops[next]);
+    guided=true;
+    stage.classList.add('guided');
+    $('scrollHint').hidden=false;
+    $('scrollHint').setAttribute('aria-label','Pause tour');
+    tourBtn.querySelector('span').textContent='Pause Tour';
+    tourBtn.querySelector('use').setAttribute('href','#pause');
+    requestScene(last-1);
+  }
+  function step(dir) {
+    stop();
+    const from = beats.includes(goal) ? goal : time;
+    const index=sceneAt(from,dir)+(beats.includes(from) ? dir : 0);
+    if (index===last) focusTitle=true;
+    requestScene(index);
   }
   advance.onclick = () => step(1);
   $('backScene').onclick = () => step(-1);
   $('nextScene').onclick = () => step(1);
-  $('scrollHint').onclick = () => animation?.tour ? stop() : step(1);
+  $('scrollHint').onclick = () => guided ? stop() : step(1);
+
   window.addEventListener('scroll', () => {
-    if (animation) return;
-    target = clamp(scrollY / scrollRange);
-    queue();
+    const y=Math.max(0,scrollY), delta=y-nativeY;
+    if (Math.abs(delta)<.5) return;
+    nativeY=y;
+    const dir=Math.sign(delta);
+    const end=Math.round(last*stepSize);
+    extra=Math.min(overflow,Math.max(0,y-end));
+    if (guided) stop();
+    // Reverse from the visible frame, even when the old input was far ahead.
+    if ((goal-time)*dir<0 && y>0 && y<end) {
+      const i=sceneAt(time,dir);
+      requestScene(i);
+      syncScroll(i);
+      return;
+    }
+    const pos=y/stepSize;
+    const nearest=Math.round(pos);
+    requestScene(Math.abs(y-Math.round(nearest*stepSize))<.5 ? nearest :
+      dir>0 ? Math.ceil(pos) : Math.floor(pos));
   },{passive:true});
   ['wheel','touchstart','pointerdown'].forEach(event => {
     window.addEventListener(event,e => {
@@ -358,43 +416,55 @@
     },{passive:true});
   });
   document.addEventListener('keydown', e => {
-    if ($('panel').open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($('panel').open || $('focusView').open || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+      if (time===beats[last]) return;
       e.preventDefault();
       step(e.key==='ArrowLeft'?-1:1);
     } else if (['Tab','Escape','PageDown','PageUp','Home','End',' ','ArrowUp','ArrowDown'].includes(e.key)) stop();
   });
-  window.addEventListener('resize', () => {
+
+  function resize() {
     measure();
-    if (!animation) target = clamp(scrollY/scrollRange);
+    extra=Math.min(extra,overflow);
     render(progress);
-    queue();
-  });
+    handoff(clamp((time-walkEnd)/handoffMs));
+    if (!guided && beats.includes(goal)) syncScroll(beats.indexOf(goal));
+  }
+  window.addEventListener('resize',resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(archive);
   motion.addEventListener('change', () => {
-    stop(); measure();
+    stop();
     if (motion.matches) video.classList.remove('ready');
     else {
       if (!silk.src && !limited) silk.src = 'assets/silk.webp';
       startPlayer();
     }
-    target = progress;
-    fabricMs = target>0 ? fullMs : 0;
-    window.scrollTo(0,Math.round(progress*scrollRange));
-    render(progress);
+    resize();
+    queue();
   });
-  window.showroom = {src, stop, tour, home:()=>jump(0), stillMode:()=>motion.matches||limited};
 
   function resetEntrance() {
     stop();
     measure();
-    window.scrollTo(0,0);
-    target = 0;
-    fabricMs = 0;
-    render(0);
+    shortcut=focusTitle=false;
+    extra=0;
+    const direct=location.hash==='#collections';
+    archive.classList.toggle('instant',direct);
+    time=goal=direct ? beats[last] : 0;
+    syncScroll(direct ? last : 0);
+    present();
   }
+  function home() {
+    if (location.hash==='#collections') history.replaceState(null,'',location.pathname+location.search);
+    resetEntrance();
+    advance.focus({preventScroll:true});
+  }
+  window.showroom = {src,stop,tour,home,browse,stillMode:()=>motion.matches||limited};
   window.addEventListener('pageshow', e => {
     if (e.persisted) resetEntrance();
   });
+  window.addEventListener('hashchange',resetEntrance);
   const repeat = $('repeat');
   const labels = repeat.innerHTML;
   if (repeat.offsetWidth < Math.max(1920,innerWidth)) repeat.innerHTML += labels;

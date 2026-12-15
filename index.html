@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Raja Jawli &amp; Readymades — The Saree Showroom</title>
-  <meta name="description" content="Step inside Raja Jawli & Readymades. Explore two festive saree looks in plum and peacock green on a guided tour of the showroom.">
+  <meta name="description" content="Step inside Raja Jawli &amp; Readymades. Explore six saree collections, from Kanchipuram silks to bridal drapes, and take a guided tour of the showroom.">
   <meta name="theme-color" content="#400b1c">
   <link rel="icon" href="assets/raja.svg" type="image/svg+xml">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,9 +12,10 @@
   <link rel="preload" href="assets/silk.webp" as="image">
   <link rel="preload" href="assets/exterior.webp" as="image">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="collections.css">
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    document.documentElement.classList.add('opening');
+    document.documentElement.classList.add('opening','cinematic');
   </script>
   <script defer src="assets/walk/timeline.js"></script>
   <script defer src="walk-player.js"></script>
@@ -23,6 +24,54 @@
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- The arch and the photo clip share a 200 × 364 coordinate system. -->
+  <defs>
+    <linearGradient id="archGold" x2="1" y2=".18">
+      <stop stop-color="#9a5617"/><stop offset=".12" stop-color="#ffdc83"/>
+      <stop offset=".34" stop-color="#c1822e"/><stop offset=".53" stop-color="#ffe9a2"/>
+      <stop offset=".76" stop-color="#c08731"/><stop offset=".91" stop-color="#ffdc83"/>
+      <stop offset="1" stop-color="#a0591b"/>
+    </linearGradient>
+    <linearGradient id="archSilk" x2=".2" y2="1">
+      <stop stop-color="#79132a"/><stop offset=".29" stop-color="#b52033"/>
+      <stop offset=".54" stop-color="#7e1025"/><stop offset="1" stop-color="#570c1c"/>
+    </linearGradient>
+    <path id="archWindow" d="
+      M100 33 C96 43 85 44 81 54 C73 50 61 55 58 66
+      C47 63 37 73 38 84 C27 85 22 97 27 107 C18 113 19 123 27 131
+      V139 H21 V147 H13 V348 H187 V147 H179 V139 H173 V131
+      C181 123 182 113 173 107 C178 97 173 85 162 84
+      C163 73 153 63 142 66 C139 55 127 50 119 54 C115 44 104 43 100 33Z"/>
+    <clipPath id="templeWindow" clipPathUnits="objectBoundingBox">
+      <use href="#archWindow" transform="scale(.005 .002747253)"/>
+    </clipPath>
+    <path id="goldBud" fill="#ffdd8d" d="M0-5Q-5 1 0 5Q5 1 0-5M-2 4Q-6 2-6-2Q-3-1-2 4M2 4Q6 2 6-2Q3-1 2 4"/>
+    <g id="archSide">
+      <path d="M100 22 C85 46 16 45 16 111 Q16 120 20 128" stroke="#ffe193" stroke-width="1.4"/>
+      <use href="#goldBud" transform="translate(80 45) rotate(57) scale(.75)"/>
+      <use href="#goldBud" transform="translate(56 57) rotate(54) scale(.8)"/>
+      <use href="#goldBud" transform="translate(32.5 78.5) rotate(36) scale(.78)"/>
+      <path d="M7 129H21 M4 136H17 M6 142H16 M6 343H10" stroke="#ffdc89" stroke-width="2.1"/>
+      <path d="M7.5 145V340" stroke="#ffdf91" stroke-width="1" stroke-dasharray="1 3"/>
+      <path d="M4 350H97 M3 357H97" stroke="#eab960" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <symbol id="temple" viewBox="0 0 200 364">
+    <path fill="url(#archSilk)" stroke="url(#archGold)" stroke-width="2.8" d="
+      M100 16 C87 42 12 42 12 111 Q12 119 16 128 H7 V135 H3 V142 H5 V343 H3 V351 H1.5 V361
+      H198.5 V351 H197 V343 H195 V142 H197 V135 H193 V128 H184 Q188 119 188 111
+      C188 42 113 42 100 16Z"/>
+    <use href="#archSide"/>
+    <use href="#archSide" transform="translate(200 0) scale(-1 1)"/>
+    <use href="#archWindow" stroke="#efbc61" stroke-width="7"/>
+    <use href="#archWindow" stroke="#ffe9a8" stroke-width="3"/>
+    <g fill="url(#archGold)" stroke="#a85718" stroke-width=".65">
+      <path d="M100 1 C100 5 91 11 100 16 C109 11 100 5 100 1Z"/>
+      <path d="M100 17 Q94 11 90 12 Q91 17 100 19 Q109 17 110 12 Q106 11 100 17Z"/>
+      <rect x="93" y="18" width="14" height="3.5" rx="1.75"/>
+      <path d="M92 354 100 349 108 354 100 359Z"/>
+    </g>
+  </symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
@@ -47,88 +96,143 @@
 </div>
 
 <main id="home">
-  <div class="experience">
-    <div class="stage" id="stage">
-      <div id="photography" aria-hidden="true">
-        <img id="still" src="assets/exterior.webp" alt="" fetchpriority="high">
-        <video id="walk" muted playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
-        <canvas id="walkFrames"></canvas>
+  <div class="viewport">
+    <header class="topbar">
+      <a href="#home" class="brand" data-action="home" aria-label="Raja Jawli and Readymades home">
+        <img src="assets/raja.svg" width="43" height="38" alt="">
+        <span>RAJA<small>Jawli &amp; Readymades</small></span>
+      </a>
+      <nav aria-label="Main">
+        <a class="home-link" href="#home" data-action="home" aria-current="page">Home</a>
+        <a href="#collections" data-action="archive">Collections <svg><use href="#down"/></svg></a>
+        <button data-action="lookbook">Lookbook</button>
+        <button data-action="story">Our Story</button>
+      </nav>
+      <div class="utilities">
+        <button class="round" data-action="saved" aria-label="Wishlist"><svg><use href="#heart"/></svg><span id="heartCount" class="count" hidden></span></button>
+        <button class="round" data-action="bag" aria-label="Shopping bag"><svg><use href="#bag"/></svg><span id="bagCount" class="count" hidden></span></button>
+        <button class="cta tour-btn" data-action="tour"><span>Store Tour</span><i><svg><use href="#arrow"/></svg></i></button>
+        <button class="mobile-menu" data-action="menu" aria-label="Open menu"><svg><use href="#menu"/></svg></button>
       </div>
-      <div class="shade"></div>
-      <header class="topbar">
-        <a href="#home" class="brand" data-action="home" aria-label="Raja Jawli and Readymades home">
-          <img src="assets/raja.svg" width="43" height="38" alt="">
-          <span>RAJA<small>Jawli &amp; Readymades</small></span>
-        </a>
-        <nav aria-label="Main">
-          <a class="home-link" href="#home" data-action="home" aria-current="page">Home</a>
-          <button data-action="collection">Collections <svg><use href="#down"/></svg></button>
-          <button data-action="lookbook">Lookbook</button>
-          <button data-action="story">Our Story</button>
-        </nav>
-        <div class="utilities">
-          <button class="round" data-action="saved" aria-label="Wishlist"><svg><use href="#heart"/></svg><span id="heartCount" class="count" hidden></span></button>
-          <button class="round" data-action="bag" aria-label="Shopping bag"><svg><use href="#bag"/></svg><span id="bagCount" class="count" hidden></span></button>
-          <button class="cta tour-btn" data-action="tour"><span>Store Tour</span><i><svg><use href="#arrow"/></svg></i></button>
-          <button class="mobile-menu" data-action="menu" aria-label="Open menu"><svg><use href="#menu"/></svg></button>
-        </div>
-      </header>
-      <div class="chapters">
-        <section class="chapter current" data-index="0">
-          <div class="eyebrow"><svg><use href="#lotus"/></svg> Bridal Silks <b>◆</b> Festive Sarees</div>
-          <h1>Draped in Tradition.</h1>
-          <p>Explore the jewel tones and intricate gold borders of our festive sarees at Raja Jawli &amp; Readymades.</p>
-          <div class="actions">
-            <button class="cta" data-action="collection">Explore Sarees <i><svg><use href="#up-right"/></svg></i></button>
-            <button class="cta light" data-action="film">Watch Film <i><svg><use href="#play"/></svg></i></button>
+    </header>
+    <div id="screens">
+      <div class="experience">
+        <div class="stage" id="stage">
+          <div id="photography" aria-hidden="true">
+            <img id="still" src="assets/exterior.webp" alt="" fetchpriority="high">
+            <video id="walk" muted playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
+            <canvas id="walkFrames"></canvas>
           </div>
-        </section>
-        <section class="chapter aside right" data-index="1" inert aria-hidden="true">
-          <div class="subtitle">Inside the showroom</div>
-          <h2>A world of colour.</h2>
-          <p>From deep plum to peacock green.</p>
-        </section>
-        <section class="chapter aside" data-index="2" inert aria-hidden="true">
-          <div class="subtitle">The drape</div>
-          <h2>Gold in every fold.</h2>
-          <p>Watch the borders catch the light.</p>
-        </section>
-        <section class="chapter finale" data-index="3" inert aria-hidden="true">
-          <div class="subtitle">The festive collection</div>
-          <h2>Choose your silk.</h2>
-          <div class="actions">
-            <button class="cta" data-action="collection">View the looks <i><svg><use href="#up-right"/></svg></i></button>
-            <button class="text-link" data-action="replay"><svg><use href="#return"/></svg> Replay tour</button>
+          <div class="shade"></div>
+          <div class="chapters">
+            <section class="chapter current" data-index="0">
+              <div class="eyebrow"><svg><use href="#lotus"/></svg> Bridal Silks <b>◆</b> Festive Sarees</div>
+              <h1>Draped in Tradition.</h1>
+              <p>Explore the jewel tones and intricate gold borders of our festive sarees at Raja Jawli &amp; Readymades.</p>
+              <div class="actions">
+                <button class="cta" data-action="archive">Explore Sarees <i><svg><use href="#up-right"/></svg></i></button>
+                <button class="cta light" data-action="film">Watch Film <i><svg><use href="#play"/></svg></i></button>
+              </div>
+            </section>
+            <section class="chapter aside right" data-index="1" inert aria-hidden="true">
+              <div class="subtitle">Inside the showroom</div>
+              <h2>A world of colour.</h2>
+              <p>From deep plum to peacock green.</p>
+            </section>
+            <section class="chapter aside" data-index="2" inert aria-hidden="true">
+              <div class="subtitle">The drape</div>
+              <h2>Gold in every fold.</h2>
+              <p>Watch the borders catch the light.</p>
+            </section>
+            <section class="chapter finale" data-index="3" inert aria-hidden="true">
+              <div class="subtitle">The festive collection</div>
+              <h2>Choose your silk.</h2>
+              <div class="actions">
+                <button class="cta" data-action="collection">View the looks <i><svg><use href="#up-right"/></svg></i></button>
+                <button class="text-link" data-action="replay"><svg><use href="#return"/></svg> Replay tour</button>
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
-      <div class="pins" inert aria-hidden="true">
-        <button data-action="detail" data-id="plum" aria-label="Explore the plum saree"><i></i><span>Deep Plum</span></button>
-        <button data-action="detail" data-id="green" aria-label="Explore the green saree"><i></i><span>Peacock Green</span></button>
-      </div>
-      <div class="steps" aria-label="Showroom scenes" role="group">
-        <button class="round" id="backScene" aria-label="Previous scene" disabled><svg class="reverse"><use href="#arrow"/></svg></button>
-        <div class="meter">
-          <span id="number">01</span><div class="track"><div></div></div><span>04</span>
+          <div class="pins" inert aria-hidden="true">
+            <button data-action="detail" data-id="plum" aria-label="Explore the plum saree"><i></i><span>Deep Plum</span></button>
+            <button data-action="detail" data-id="green" aria-label="Explore the green saree"><i></i><span>Peacock Green</span></button>
+          </div>
+          <div class="steps" aria-label="Showroom scenes" role="group">
+            <button class="round" id="backScene" aria-label="Previous scene" disabled><svg class="reverse"><use href="#arrow"/></svg></button>
+            <div class="meter">
+              <span id="number">01</span><div class="track"><div></div></div><span>04</span>
+            </div>
+            <button class="round" id="nextScene" aria-label="Next scene"><svg><use href="#arrow"/></svg></button>
+          </div>
+          <button id="scrollHint" class="scroll-hint" aria-label="Scroll to explore the showroom"><span class="mouse"></span><span>Scroll to explore</span><span class="pause-tour"><svg><use href="#pause"/></svg>Pause tour</span></button>
+          <span class="sr-only" id="sceneStatus" aria-live="polite"></span>
+          <noscript><p class="static-note">Enable JavaScript for the tour and collection, or <a href="assets/showroom.mp4">watch the showroom film</a>.</p></noscript>
         </div>
-        <button class="round" id="nextScene" aria-label="Next scene"><svg><use href="#arrow"/></svg></button>
+        <div class="ticker">
+          <div class="ribbon" aria-hidden="true"><div class="repeat" id="repeat">
+            <span>Raja Jawli &amp; Readymades</span><span>Bridal Silks</span><span>Peacock Green</span><span>Festive Sarees</span><span>Golden Borders</span><span>Deep Plum</span>
+          </div></div>
+          <button id="tickerToggle" aria-label="Pause scrolling ribbon"><svg><use href="#pause"/></svg></button>
+        </div>
       </div>
-      <button id="scrollHint" class="scroll-hint" aria-label="Scroll to explore the showroom"><span class="mouse"></span><span>Scroll to explore</span><span class="pause-tour"><svg><use href="#pause"/></svg>Pause tour</span></button>
-      <span class="sr-only" id="sceneStatus" aria-live="polite"></span>
-      <noscript><p class="static-note">Enable JavaScript for the tour and collection, or <a href="assets/showroom.mp4">watch the showroom film</a>.</p></noscript>
-    </div>
-    <div class="ticker">
-      <div class="ribbon" aria-hidden="true"><div class="repeat" id="repeat">
-        <span>Raja Jawli &amp; Readymades</span><span>Bridal Silks</span><span>Peacock Green</span><span>Festive Sarees</span><span>Golden Borders</span><span>Deep Plum</span>
-      </div></div>
-      <button id="tickerToggle" aria-label="Pause scrolling ribbon"><svg><use href="#pause"/></svg></button>
+      <section id="collections" aria-labelledby="archiveTitle">
+        <div class="archive-head">
+          <div>
+            <p class="kicker">The Raja Archive</p>
+            <h2 id="archiveTitle" tabindex="-1">Silks for <span>Every Celebration</span></h2>
+          </div>
+          <p class="intro-note">Explore wedding reds, festive saffron and the glint of gold zari.</p>
+        </div>
+        <div class="gallery">
+          <div id="collectionRail" role="group" aria-label="Saree collections">
+            <button class="mood" data-action="edit" data-id="wedding" aria-haspopup="dialog" style="--order:0">
+              <span class="portrait"><svg aria-hidden="true"><use href="#temple"/></svg><img src="assets/collections/wedding.webp" alt="" decoding="async" fetchpriority="low" draggable="false"></span>
+              <span class="mood-name">Wedding Edit</span>
+            </button>
+            <button class="mood" data-action="edit" data-id="kanchi" aria-haspopup="dialog" style="--order:1">
+              <span class="portrait"><svg aria-hidden="true"><use href="#temple"/></svg><img src="assets/collections/kanchi.webp" alt="" decoding="async" fetchpriority="low" draggable="false"></span>
+              <span class="mood-name">Kanchipuram Icons</span>
+            </button>
+            <button class="mood" data-action="edit" data-id="banarasi" aria-haspopup="dialog" style="--order:2">
+              <span class="portrait"><svg aria-hidden="true"><use href="#temple"/></svg><img src="assets/collections/banarasi.webp" alt="" decoding="async" fetchpriority="low" draggable="false"></span>
+              <span class="mood-name">Banarasi Heirlooms</span>
+            </button>
+            <button class="mood" data-action="edit" data-id="festive" aria-haspopup="dialog" style="--order:3">
+              <span class="portrait"><svg aria-hidden="true"><use href="#temple"/></svg><img src="assets/collections/festive.webp" alt="" decoding="async" fetchpriority="low" draggable="false"></span>
+              <span class="mood-name">Festive Radiance</span>
+            </button>
+            <button class="mood" data-action="edit" data-id="zari" aria-haspopup="dialog" style="--order:4">
+              <span class="portrait"><svg aria-hidden="true"><use href="#temple"/></svg><img src="assets/collections/zari.webp" alt="" decoding="async" fetchpriority="low" draggable="false"></span>
+              <span class="mood-name">Zari Signatures</span>
+            </button>
+            <button class="mood" data-action="edit" data-id="bridal" aria-haspopup="dialog" style="--order:5">
+              <span class="portrait"><svg aria-hidden="true"><use href="#temple"/></svg><img src="assets/collections/bridal.webp" alt="" decoding="async" fetchpriority="low" draggable="false"></span>
+              <span class="mood-name">Bridal Élan</span>
+            </button>
+          </div>
+          <div class="gallery-controls">
+            <button id="prevMood" aria-label="Previous collection" aria-controls="collectionRail" disabled><svg class="reverse"><use href="#arrow"/></svg></button>
+            <div class="gallery-track" aria-hidden="true"><i></i></div>
+            <button id="nextMood" aria-label="Next collection" aria-controls="collectionRail"><svg><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
+  <div id="travel" aria-hidden="true"></div>
 </main>
 <dialog id="panel" aria-labelledby="panelTitle">
   <div class="panel-head"><button id="panelBack" aria-label="Back" hidden><svg class="reverse"><use href="#arrow"/></svg></button><h2 id="panelTitle"></h2><button id="closePanel" aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <div id="panelContent"></div>
   <span id="notice" role="status"></span>
+</dialog>
+<dialog id="focusView" aria-label="Collection preview">
+  <div class="focus-center">
+    <div class="portrait" id="focusPortrait"><svg aria-hidden="true"><use href="#temple"/></svg><img alt="" draggable="false"></div>
+    <button class="save-edit" id="saveEdit" aria-pressed="false" autofocus>
+      <svg aria-hidden="true"><use href="#heart"/></svg><span>Add to Wishlist</span>
+    </button>
+  </div>
 </dialog>
 </body>
 </html>
