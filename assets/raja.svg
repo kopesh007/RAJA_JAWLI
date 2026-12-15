@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".25" y2="1">
+      <stop stop-color="#d9963c"/><stop offset=".36" stop-color="#ffe8aa"/><stop offset=".6" stop-color="#ffefa8"/><stop offset=".84" stop-color="#eab35a"/><stop offset="1" stop-color="#ffdd87"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#gold)" d="M0 1h154c94 0 117 115 32 151l41 57h-24L113 90h40c21 0 21-22 0-22H0V51h154c42 0 47 44 8 53l8 10c52-16 40-72-15-72H0V26h155c73 0 91 78 25 101l7 10c69-31 46-120-33-120H0ZM0 90h24l89 119H89zm38 0h24l89 119h-24zm38 0h24l89 119h-24z"/>
+</svg>
