@@ -332,6 +332,7 @@
     $('rackPreviewTitle').textContent = piece.name;
     $('rackPreviewNotes').textContent = piece.notes;
     $('rackSave').dataset.id = piece.id;
+    $('rackTry').dataset.try = piece.id;
     preview.dispatchEvent(new Event('piecechange'));
   }
   function fly(back) {
@@ -397,6 +398,12 @@
   // The shared wishlist uses the same IDs and cutouts as the rail.
   window.garmentRail = {
     pieces:categories.flatMap(category => category.pieces),
-    artwork, open:openPiece
+    artwork, open:openPiece,
+    show(piece) {
+      selectCategory(piece.category,false);
+      const button=list.children[piece.index].firstElementChild;
+      button.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+      openPiece(piece,button);
+    }
   };
 })();

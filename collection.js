@@ -140,7 +140,8 @@
   function details(look) {
     const inBag = bag.has(look.id);
     return '<article class="feature" data-id="'+look.id+'">'+photo(look)+'<h3>'+look.name+'</h3><p>'+look.copy+'</p><p>'+look.pairing+
-      '</p><div class="item-actions">'+button(inBag?'bag':'add',inBag?'View bag':'Add to bag','bag',look.id)+favorite(look)+'</div></article>';
+      '</p><div class="item-actions">'+button(inBag?'bag':'add',inBag?'View bag':'Add to bag','bag',look.id)+favorite(look)+
+      '<button type="button" class="try-button" data-try="'+look.id+'" aria-haspopup="dialog">'+icon('camera')+'Try On</button></div></article>';
   }
   function slide(index) {
     const [file,title,alt] = pages[index];
@@ -190,6 +191,7 @@
     const start=sourceRect();
     portrait.querySelector('img').src=item.image;
     view.setAttribute('aria-label',item.name);
+    $('editTry').dataset.try=id;
     updateSaveButton();
     control.classList.add('lifted');
     view.showModal();
@@ -334,6 +336,12 @@
     }
   }
   document.addEventListener('click',e=>{
+    const tryButton = e.target.closest('[data-try]');
+    if (tryButton) {
+      showroom.stop();
+      window.tryOn.open(lookup(tryButton.dataset.try));
+      return;
+    }
     const control = e.target.closest('[data-action]');
     if (!control) return;
     e.preventDefault();
@@ -443,6 +451,7 @@
     $('featuredDrape').textContent=look.drape;
     $('featuredPairing').textContent=look.pairing;
     featuredSave.dataset.id=look.id;
+    $('featuredTry').dataset.try=look.id;
     updateSaveLabel(featuredSave);
   }
   $('previousLook').onclick=()=>selectLook(selectedLook-1);
@@ -508,4 +517,15 @@
   });
   selectLook(0);
   badges();
+
+  // Resume the file preview at the same product. Only a fresh Try On click
+  // in the hosted page may request the camera.
+  const requested=lookup(new URLSearchParams(location.search).get('product'));
+  if (requested && location.hostname==='127.0.0.1') {
+    window.addEventListener('load',()=>{
+      if (requested.category) window.garmentRail.show(requested);
+      else if (requested.image) focusCollection(cards.find(card=>card.dataset.id===requested.id));
+      else open('detail',requested.id);
+    },{once:true});
+  }
 })();

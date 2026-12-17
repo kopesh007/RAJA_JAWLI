@@ -6,8 +6,8 @@
   const viewport = main.querySelector('.viewport'), screens = $('screens');
   const experience = main.querySelector('.experience'), archive = $('collections');
   const shop = $('shop');
-  const topbar = viewport.querySelector('.topbar');
-  const homeLink = main.querySelector('.home-link'), archiveLink = main.querySelector('nav [data-action="archive"]');
+  const topbar = document.querySelector('.topbar');
+  const homeLink = topbar.querySelector('.home-link'), archiveLink = topbar.querySelector('[data-action="archive"]');
   const video = $('walk'), still = $('still');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const limited = navigator.connection?.saveData;
@@ -38,6 +38,8 @@
   let poster = 'exterior', cue = '';
   function measure() {
     paintedMs = -1;
+    // Reserve the bar's actual height and safe-area inset, ignoring its entrance transform.
+    root.style.setProperty('--headroom',(topbar.offsetTop + topbar.offsetHeight)+'px');
     w = stage.clientWidth;
     h = stage.clientHeight;
     ribbonHeight = ticker.offsetHeight;
@@ -159,6 +161,7 @@
     if (main.inert!==opening || root.classList.contains('opening')!==opening) {
       root.classList.toggle('opening',opening);
       main.inert = opening;
+      topbar.inert = opening;
     }
     if (!opening) return;
     paintFabric();
@@ -280,14 +283,12 @@
     nativeY = window.scrollY;
   }
   function handoff(u) {
-    const browsing = u===1, moving = u>0 && !browsing;
+    const browsing = u===1;
     const offset = smooth(u)*(h+ribbonHeight);
     if (shownOffset===offset && !focusTitle) return;
     screens.style.transform = offset ? 'translate3d(0,'+(-offset)+'px,0)' : '';
     shownOffset=offset;
-    viewport.classList.toggle('changing',moving);
     viewport.classList.toggle('browsing',browsing);
-    topbar.inert=moving;
     archive.classList.toggle('revealed',u>.31);
     experience.inert = u>0;
     archive.inert = !browsing;
@@ -381,6 +382,11 @@
   }
   function browse() {
     stop();
+    if (time===beats[last] && goal===time) {
+      archive.scrollIntoView({behavior:motion.matches?'instant':'smooth'});
+      $('archiveTitle').focus({preventScroll:true});
+      return;
+    }
     focusTitle=true;
     if (time<walkEnd) {
       // Keep the current photograph in place while the gallery comes up.

@@ -16,7 +16,7 @@
   grid-template-areas:"heading stage" "detail stage" "detail picker";
   grid-template-rows:auto 1fr auto;column-gap:clamp(24px,5vw,96px);
   width:min(90%,1570px);margin-inline:auto;
-  padding-block:clamp(44px,6vw,96px);
+  padding-block:calc(var(--headroom) + 20px) clamp(44px,6vw,96px);
 }
 .featured-heading {grid-area:heading;padding-top:clamp(7px,3vw,48px)}
 .featured-kicker {
@@ -129,7 +129,7 @@
   .featured-inner {
     width:min(91%,550px);grid-template-columns:minmax(0,1fr);
     grid-template-areas:"heading" "stage" "picker" "detail";row-gap:13px;
-    padding-block:48px 56px;
+    padding-bottom:56px;
   }
   .featured-heading {padding-top:0}
   #featuredTitle {max-width:12ch;font-size:clamp(41px,9.2vw,60px);margin-bottom:.18em}

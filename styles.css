@@ -2,6 +2,7 @@
 :root{
   --ruby:#961637;--wine:#3c0818;--cream:#fff9ef;--gold:#f2c471;--edge:clamp(32px,5vw,120px);
   --ease:cubic-bezier(.2,.78,.22,1);--ribbon:clamp(42px,5.65vh,62px);--safe:env(safe-area-inset-bottom,0px);
+  --headroom:calc(88px + env(safe-area-inset-top));
   color:#fffcf6;background:#250914;font:500 16px/1.5 Manrope,Arial,sans-serif;
   -webkit-font-smoothing:antialiased
 }
@@ -53,7 +54,7 @@ svg{width:1.25em;height:1.25em;display:block;fill:none;stroke:currentColor;strok
 .stage[data-side="3"] .shade{opacity:.6}
 .topbar{
   --nav-height:clamp(64px,5.3vw,92px);
-  position:absolute;z-index:6;display:flex;align-items:center;justify-content:space-between;
+  position:fixed;z-index:10;display:flex;align-items:center;justify-content:space-between;
   left:50%;top:calc(clamp(16px,3.15vh,40px) + env(safe-area-inset-top));
   width:min(89%,1560px);min-height:var(--nav-height);padding:8px clamp(11px,1.05vw,20px) 8px clamp(25px,2vw,44px);
   transform:translateX(-50%);border:1px solid #efd28baf;border-radius:80px;
@@ -62,6 +63,8 @@ svg{width:1.25em;height:1.25em;display:block;fill:none;stroke:currentColor;strok
   transition:transform .6s var(--ease),opacity .6s
 }
 .opening .topbar{opacity:0;transform:translate(-50%,-40%)}
+.topbar:has([data-action="archive"][aria-current]){background:linear-gradient(108deg,#340715,#5d1426 56%,#300914);box-shadow:0 10px 25px #48031524}
+:is(#collections,#shop) :is(a,button){scroll-margin-top:calc(var(--headroom) + 12px)}
 .brand{display:flex;align-items:center;gap:.54em;color:#ffe1a0;line-height:1;text-align:center;font-size:clamp(14px,1.23vw,21px)}
 .brand img{width:2.48em;height:auto}
 .brand span{display:block;font:normal 1.77em/.96 Georgia,'Times New Roman',serif;letter-spacing:.13em}
@@ -285,7 +288,7 @@ button.menu-entry{font-size:24px;font-weight:650;letter-spacing:-.05em;padding:1
   .chapter h1{font-size:min(5.55vw,10.3vh);margin-block:.2em}
   .chapter p{font-size:clamp(14px,2.23vh,22px)}
   .chapter .actions{margin-top:3vh}
-  .topbar{--nav-height:auto;top:2.5vh}
+  .topbar{--nav-height:auto;top:calc(2.5vh + env(safe-area-inset-top))}
   .chapter.aside h2,.chapter.finale h2{font-size:8vh}
 }
 @media(max-height:720px){
@@ -307,7 +310,7 @@ button.menu-entry{font-size:24px;font-weight:650;letter-spacing:-.05em;padding:1
   .identity{background-size:auto 105%;background-color:#47051b;mask-image:linear-gradient(90deg,transparent,#000 28% 72%,transparent)}
   .entrance-cue{bottom:1%;gap:0;font-size:9px;padding:6px 14px}
   :root{--ribbon:30px;--edge:4vw}
-  .topbar{top:9px;--nav-height:auto;width:94%;padding:4px 7px 4px 16px}
+  .topbar{top:calc(9px + env(safe-area-inset-top));--nav-height:auto;width:94%;padding:4px 7px 4px 16px}
   .brand{font-size:11px}
   .utilities .round,.utilities .mobile-menu,.steps .round{width:35px}
   .tour-btn{--btn:36px;font-size:12px}

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="collections.css">
   <link rel="stylesheet" href="top-collections.css">
   <link rel="stylesheet" href="category-rack.css">
+  <link rel="stylesheet" href="try-on.css">
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     document.documentElement.classList.add('opening','cinematic');
@@ -24,9 +25,12 @@
   <script defer src="showroom.js"></script>
   <script defer src="category-rack.js"></script>
   <script defer src="collection.js"></script>
+  <script defer src="try-on-mesh.js"></script>
+  <script defer src="try-on.js"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M3 6.8h4L9 4h6l2 2.8h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
   <!-- The arch and the photo clip share a 200 × 364 coordinate system. -->
   <defs>
     <linearGradient id="archGold" x2="1" y2=".18">
@@ -98,26 +102,27 @@
   </button>
 </div>
 
+<header class="topbar">
+  <a href="#home" class="brand" data-action="home" aria-label="Raja Jawli and Readymades home">
+    <img src="assets/raja.svg" width="43" height="38" alt="">
+    <span>RAJA<small>Jawli &amp; Readymades</small></span>
+  </a>
+  <nav aria-label="Main">
+    <a class="home-link" href="#home" data-action="home" aria-current="page">Home</a>
+    <a href="#collections" data-action="archive">Collections <svg><use href="#down"/></svg></a>
+    <button data-action="lookbook">Lookbook</button>
+    <button data-action="story">Our Story</button>
+  </nav>
+  <div class="utilities">
+    <button class="round" data-action="saved" aria-label="Wishlist"><svg><use href="#heart"/></svg><span id="heartCount" class="count" hidden></span></button>
+    <button class="round" data-action="bag" aria-label="Shopping bag"><svg><use href="#bag"/></svg><span id="bagCount" class="count" hidden></span></button>
+    <button class="cta tour-btn" data-action="tour"><span>Store Tour</span><i><svg><use href="#arrow"/></svg></i></button>
+    <button class="mobile-menu" data-action="menu" aria-label="Open menu"><svg><use href="#menu"/></svg></button>
+  </div>
+</header>
+
 <main id="home">
   <div class="viewport">
-    <header class="topbar">
-      <a href="#home" class="brand" data-action="home" aria-label="Raja Jawli and Readymades home">
-        <img src="assets/raja.svg" width="43" height="38" alt="">
-        <span>RAJA<small>Jawli &amp; Readymades</small></span>
-      </a>
-      <nav aria-label="Main">
-        <a class="home-link" href="#home" data-action="home" aria-current="page">Home</a>
-        <a href="#collections" data-action="archive">Collections <svg><use href="#down"/></svg></a>
-        <button data-action="lookbook">Lookbook</button>
-        <button data-action="story">Our Story</button>
-      </nav>
-      <div class="utilities">
-        <button class="round" data-action="saved" aria-label="Wishlist"><svg><use href="#heart"/></svg><span id="heartCount" class="count" hidden></span></button>
-        <button class="round" data-action="bag" aria-label="Shopping bag"><svg><use href="#bag"/></svg><span id="bagCount" class="count" hidden></span></button>
-        <button class="cta tour-btn" data-action="tour"><span>Store Tour</span><i><svg><use href="#arrow"/></svg></i></button>
-        <button class="mobile-menu" data-action="menu" aria-label="Open menu"><svg><use href="#menu"/></svg></button>
-      </div>
-    </header>
     <div id="screens">
       <div class="experience">
         <div class="stage" id="stage">
@@ -247,9 +252,12 @@
         <div><dt>The drape</dt><dd id="featuredDrape"></dd></div>
         <div><dt>Pair it with</dt><dd id="featuredPairing"></dd></div>
       </dl>
-      <button class="featured-save" id="featuredSave" type="button" data-action="favorite" aria-pressed="false">
-        <svg aria-hidden="true"><use href="#heart"/></svg><span>Save to Wishlist</span>
-      </button>
+      <div class="try-actions">
+        <button class="try-button" type="button" id="featuredTry" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Try On</button>
+        <button class="featured-save" id="featuredSave" type="button" data-action="favorite" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#heart"/></svg><span>Save to Wishlist</span>
+        </button>
+      </div>
       <a class="featured-rack-link" id="browseCategories" href="#category-rack">Browse by category <svg aria-hidden="true"><use href="#down"/></svg></a>
     </div>
   </div>
@@ -292,7 +300,10 @@
     <span id="rackPreviewImage" class="rack-art" aria-hidden="true"></span>
     <h3 id="rackPreviewTitle" aria-live="polite"></h3>
     <p id="rackPreviewNotes"></p>
-    <button id="rackSave" type="button" data-action="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#heart"/></svg><span>Save to Wishlist</span></button>
+    <div class="try-actions">
+      <button class="try-button" type="button" id="rackTry" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Try On</button>
+      <button id="rackSave" type="button" data-action="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#heart"/></svg><span>Save to Wishlist</span></button>
+    </div>
   </div>
   <button id="pieceNext" type="button" aria-label="Next garment"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
 </dialog>
@@ -304,10 +315,42 @@
 <dialog id="focusView" aria-label="Collection preview">
   <div class="focus-center">
     <div class="portrait" id="focusPortrait"><svg aria-hidden="true"><use href="#temple"/></svg><img alt="" draggable="false"></div>
-    <button class="save-edit" id="saveEdit" aria-pressed="false" autofocus>
-      <svg aria-hidden="true"><use href="#heart"/></svg><span>Add to Wishlist</span>
+    <div class="try-actions">
+      <button class="try-button" type="button" id="editTry" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Try On</button>
+      <button class="save-edit" id="saveEdit" aria-pressed="false" autofocus>
+        <svg aria-hidden="true"><use href="#heart"/></svg><span>Add to Wishlist</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+<dialog id="fitting" aria-labelledby="fitName" aria-describedby="fitInfo">
+  <header class="fit-bar">
+    <div><small>Live try-on</small><h2 id="fitName"></h2></div>
+    <button type="button" id="fitClose" autofocus aria-label="Close try-on and stop camera"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div id="fitStage">
+    <video id="fitFeed" muted playsinline autoplay aria-hidden="true"></video>
+    <canvas id="fitMirror" aria-label="Your live outfit preview"></canvas>
+    <div class="fit-message">
+      <p id="fitStatus" role="status"></p>
+      <div id="fitLocal" hidden>
+        <a id="fitLocalLink" class="try-button" rel="noreferrer">Open local preview</a>
+        <p>If the preview won’t open, double-click <strong>Start Showroom.cmd</strong> in the project folder.</p>
+      </div>
+      <button id="fitRetry" type="button" hidden>Try again</button>
+    </div>
+    <button type="button" id="fitFlip" aria-label="Switch camera" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13A9 9 0 0 1 5 18l-2-3m0 6v-6h6"/></svg>
     </button>
   </div>
+  <footer>
+    <div id="fitAdjust" hidden>
+      <label>Width <input id="fitWidth" type="range" min="80" max="125" value="100"></label>
+      <label>Length <input id="fitLength" type="range" min="85" max="115" value="100"></label>
+      <button id="fitReset" type="button">Reset</button>
+    </div>
+    <p id="fitInfo">Visual estimate only. Camera images stay on your device.</p>
+  </footer>
 </dialog>
 </body>
 </html>
