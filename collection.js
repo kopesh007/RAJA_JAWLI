@@ -27,8 +27,31 @@
     id:card.dataset.id, name:card.querySelector('.mood-name').textContent,
     image:card.querySelector('img').getAttribute('src')
   }));
-  const catalog=[...looks,...edits];
+  const catalog=[...looks,...edits,...window.garmentRail.pieces];
   const lookup = id => catalog.find(look=>look.id===id);
+  const featuredStage=$('featuredStage'), featuredSave=$('featuredSave');
+  const featuredLooks=[
+    {
+      id:'wedding', label:'Wedding', colour:'#a13b46', description:'Deep red silk for the wedding day.',
+      drape:'A broad gold border and a long, flowing pallu.',
+      pairing:'Temple jewellery and a fitted red blouse.'
+    },
+    {
+      id:'kanchi', label:'Kanchi', colour:'#a14b75', description:'Magenta and green with a border that catches the light.',
+      drape:'Gold motifs across the folds and a contrasting green pallu.',
+      pairing:'Gold jhumkas and a stack of slim bangles.'
+    },
+    {
+      id:'festive', label:'Festive', colour:'#cf8237', description:'A saffron drape for the warmth of a family celebration.',
+      drape:'Bold colour with soft, sweeping pleats.',
+      pairing:'A gold blouse and delicate earrings.'
+    },
+    {
+      id:'zari', label:'Zari', colour:'#5a8368', description:'Deep green silk with patterned gold zari.',
+      drape:'An ornate border across the shoulder and waist.',
+      pairing:'A maroon blouse and layered gold necklaces.'
+    }
+  ];
 
   function progress() {
     const width=rail.clientWidth, range=rail.scrollWidth-width;
@@ -68,6 +91,11 @@
     return new Set();
   }
   const saved = read('saved'), bag = read('bag');
+  function updateSaveLabel(button) {
+    const active=saved.has(button.dataset.id);
+    button.setAttribute('aria-pressed',String(active));
+    button.querySelector('span').textContent=active?'Saved to Wishlist':'Save to Wishlist';
+  }
   function badges() {
     for (const [key,group] of [['heart',saved],['bag',bag]]) {
       const badge = $(key+'Count');
@@ -75,6 +103,8 @@
       badge.hidden = !group.size;
       badge.parentElement.setAttribute('aria-label',(key==='heart'?'Wishlist':'Shopping bag')+', '+group.size+' looks');
     }
+    updateSaveLabel(featuredSave);
+    updateSaveLabel($('rackSave'));
   }
   function persist() {
     badges();
@@ -84,6 +114,7 @@
     } catch { $('notice').textContent = 'Your selection is available for this visit only.'; }
   }
   function photo(look) {
+    if (look.category) return '<span class="piece rack-thumb">'+window.garmentRail.artwork(look).outerHTML+'</span>';
     if (look.image) return '<span class="piece"><img src="'+look.image+'" alt=""></span>';
     return '<span class="piece"><img src="assets/portrait.webp" alt="'+look.name+' saree with a gold border"></span>';
   }
@@ -91,7 +122,8 @@
     return '<button class="fav" data-action="favorite" data-id="'+look.id+'" aria-pressed="'+saved.has(look.id)+'" aria-label="Save '+look.name+' to wishlist">'+icon('heart')+'</button>';
   }
   function card(look,isBag) {
-    return '<article class="look" data-id="'+look.id+'"><button data-action="'+(look.image?'edit':'detail')+'" data-id="'+look.id+'">'+photo(look)+
+    const action = look.category ? 'garment' : look.image ? 'edit' : 'detail';
+    return '<article class="look" data-id="'+look.id+'"><button data-action="'+action+'" data-id="'+look.id+'">'+photo(look)+
       '<span class="look-title">'+look.name+icon('up-right')+'</span></button>'+favorite(look)+
       (isBag?textLink('remove','Remove',look.id):'')+'</article>';
   }
@@ -134,7 +166,8 @@
       if (!rect) return 'none';
       const dx=rect.left-center.left+(rect.width-center.width)/2;
       const dy=rect.top-center.top+(rect.height-center.height)/2;
-      return 'translate('+dx+'px,'+dy+'px) scale('+rect.width/center.width+')';
+      const scaleX=rect.width/center.width, scaleY=rect.height/center.height;
+      return 'translate('+dx+'px,'+dy+'px) scale('+scaleX+','+scaleY+')';
     }
     flight=portrait.animate([{transform:transform(from)},{transform:transform(to)}],{
       duration,easing:'cubic-bezier(.22,.75,.18,1)',fill:'both'
@@ -146,7 +179,7 @@
     };
   }
   function sourceRect() {
-    return lifted.querySelector('.portrait,.piece').getBoundingClientRect();
+    return lifted.querySelector('.portrait,.piece,.featured-photo').getBoundingClientRect();
   }
   function focusCollection(control) {
     if (lifted) return;
@@ -306,10 +339,15 @@
     e.preventDefault();
     const {action,id} = control.dataset;
     switch(action) {
+      case 'garment': window.garmentRail.open(lookup(id),control); break;
       case 'edit': focusCollection(control); break;
       case 'archive':
         if (panel.open) panel.close();
         showroom.browse();
+        break;
+      case 'featured':
+        $('top-collections').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth'});
+        $('featuredTitle').focus({preventScroll:true});
         break;
       case 'tour': case 'home': case 'replay':
         if (action!=='home' && showroom.stillMode()) { open('film'); break; }
@@ -320,9 +358,9 @@
       case 'prev': case 'next': flip(action); break;
       case 'favorite':
         toggleSaved(id);
-        if (page.kind==='saved') {
+        if (panel.open && page?.kind==='saved') {
           content.innerHTML = grid('saved');
-          refocus({action,id});
+          if (!$('rackPreview').open) refocus({action,id});
         } else control.setAttribute('aria-pressed',saved.has(id));
         $('notice').textContent = lookup(id).name + (saved.has(id)?' saved to wishlist.':' removed from wishlist.');
         break;
@@ -344,5 +382,130 @@
       default: open(action,id);
     }
   });
+
+  $('rackPreview').addEventListener('piecechange',()=>updateSaveLabel($('rackSave')));
+
+  const featuredSlides=featuredLooks.map(({id})=>{
+    const {name,image}=lookup(id);
+    const slide=document.createElement('button');
+    slide.type='button';
+    slide.className='featured-slide';
+    slide.dataset.id=id;
+    slide.innerHTML='<span class="featured-photo"><img alt="" draggable="false" decoding="async">'+
+      '<span class="featured-view" aria-hidden="true">View look '+icon('up-right')+'</span></span>';
+    slide.querySelector('img').src=image;
+    slide.setAttribute('aria-label','Select '+name);
+    featuredStage.append(slide);
+    return slide;
+  });
+  const swatches=featuredLooks.map(({id,label,colour},index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    button.setAttribute('aria-label',lookup(id).name);
+    button.setAttribute('aria-controls','featuredStage');
+    button.style.setProperty('--swatch',colour);
+    button.onclick=()=>selectLook(index);
+    $('featuredSwatches').append(button);
+    return button;
+  });
+  let selectedLook=0;
+  function selectLook(index) {
+    const count=featuredLooks.length;
+    selectedLook=(index+count)%count;
+    const look=featuredLooks[selectedLook], {name}=lookup(look.id);
+    featuredSlides.forEach((slide,i)=>{
+      let distance=(i-selectedLook+count)%count;
+      if (distance>count/2) distance-=count;
+      const depth=Math.abs(distance), active=depth===0;
+      slide.classList.toggle('active',active);
+      slide.style.setProperty('--offset',distance*78+'%');
+      slide.style.setProperty('--drop',depth*2+'%');
+      slide.style.setProperty('--tilt',distance*8+'deg');
+      slide.style.setProperty('--scale',1-depth*.21);
+      slide.style.setProperty('--depth',count-depth);
+      slide.style.setProperty('--visibility',depth>1?0:1);
+      slide.setAttribute('aria-hidden',String(depth>1));
+      slide.tabIndex=active?0:-1;
+      slide.setAttribute('aria-label',(active?'View ':'Select ')+lookup(slide.dataset.id).name);
+      if (active) {
+        slide.dataset.action='edit';
+        slide.setAttribute('aria-haspopup','dialog');
+      } else {
+        delete slide.dataset.action;
+        slide.removeAttribute('aria-haspopup');
+      }
+    });
+    swatches.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selectedLook)));
+    featuredStage.style.setProperty('--look-colour',look.colour);
+    $('featuredName').textContent=name;
+    $('featuredDescription').textContent=look.description;
+    $('featuredDrape').textContent=look.drape;
+    $('featuredPairing').textContent=look.pairing;
+    featuredSave.dataset.id=look.id;
+    updateSaveLabel(featuredSave);
+  }
+  $('previousLook').onclick=()=>selectLook(selectedLook-1);
+  $('nextLook').onclick=()=>selectLook(selectedLook+1);
+  featuredStage.closest('.featured-inner').addEventListener('keydown',event=>{
+    if (event.altKey || event.ctrlKey || event.metaKey ||
+        (event.key!=='ArrowLeft' && event.key!=='ArrowRight')) return;
+    event.preventDefault();
+    const focusSlide=event.target.classList.contains('featured-slide');
+    selectLook(selectedLook+(event.key==='ArrowLeft'?-1:1));
+    if (focusSlide) featuredSlides[selectedLook].focus({preventScroll:true});
+  });
+  let drag=null, suppressClick=false;
+  featuredStage.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary || event.button!==0) return;
+    drag={pointer:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+    suppressClick=false;
+  });
+  featuredStage.addEventListener('pointermove',event=>{
+    if (!drag || drag.pointer!==event.pointerId) return;
+    const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+    if (!drag.active) {
+      if (Math.abs(dx)<9 || Math.abs(dx)<Math.abs(dy)) return;
+      drag.active=true;
+      featuredStage.setPointerCapture(event.pointerId);
+      featuredStage.classList.add('dragging');
+    }
+    if (!reduceMotion.matches) {
+      const offset=Math.max(-96,Math.min(96,dx*.6));
+      featuredStage.style.setProperty('--drag',offset+'px');
+    }
+  });
+  function endDrag(event) {
+    if (!drag || drag.pointer!==event.pointerId) return;
+    const distance=event.clientX-drag.x;
+    if (drag.active) {
+      suppressClick=true;
+      if (event.type==='pointerup' && Math.abs(distance)>36) {
+        selectLook(selectedLook+(distance<0?1:-1));
+      }
+    }
+    drag=null;
+    featuredStage.classList.remove('dragging');
+    featuredStage.style.removeProperty('--drag');
+  }
+  featuredStage.addEventListener('pointerup',endDrag);
+  featuredStage.addEventListener('pointercancel',endDrag);
+  featuredStage.addEventListener('lostpointercapture',event=>{
+    if (event.target===featuredStage) endDrag(event);
+  });
+  featuredStage.addEventListener('click',event=>{
+    if (suppressClick && event.detail>0) {
+      event.stopPropagation();
+      suppressClick=false;
+      return;
+    }
+    const index=featuredSlides.indexOf(event.target.closest('.featured-slide'));
+    if (index<0 || index===selectedLook) return;
+    // Avoid opening the preview on the same click that selects the next look.
+    event.stopPropagation();
+    selectLook(index);
+    featuredSlides[index].focus({preventScroll:true});
+  });
+  selectLook(0);
   badges();
 })();

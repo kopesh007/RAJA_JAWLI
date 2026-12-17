@@ -5,7 +5,15 @@
 .cinematic #travel{height:clamp(900px,180svh,2160px)}
 .cinematic #home{padding-bottom:var(--extra-height,0px)}
 .cinematic .experience{height:100%}
-.cinematic .viewport:is(.changing,.past-heading) .topbar{opacity:0;transform:translate(-50%,-120%);pointer-events:none;transition-duration:.32s}
+.cinematic .viewport.changing .topbar{opacity:0;transform:translate(-50%,-120%);pointer-events:none;transition-duration:.32s}
+/* At the last stop, the archive starts exactly where the pinned viewport
+   landed. Let the browser scroll both collection sections as one surface. */
+.cinematic #home:has(.viewport.browsing){padding-bottom:0}
+.cinematic .viewport.browsing{position:relative;top:var(--tour-distance);height:auto}
+.cinematic .browsing #screens{height:auto;transform:none!important}
+.cinematic .browsing .experience{
+  position:absolute;bottom:100%;width:100%;height:100vh;height:100dvh;visibility:hidden
+}
 .viewport.browsing .topbar{background:linear-gradient(108deg,#340715,#5d1426 56%,#300914);box-shadow:0 10px 25px #48031524}
 .browsing .ribbon{animation-play-state:paused}
 #collections{
@@ -74,6 +82,10 @@
   transition:transform .76s var(--ease),opacity .6s;transition-delay:calc(var(--order,-1) * 62ms + 62ms)
 }
 #collections.instant :is(.mood,.archive-head){transition:none!important}
+/* Warm up the image masks under the logo so their first paint doesn't
+   interrupt the move from the last portrait into Collections. */
+.opening.priming #collections{position:absolute;inset:0 0 auto}
+.opening.priming #collections :is(.mood,.archive-head){opacity:1;transform:none;transition:none}
 
 /* Two complete portraits and a hint of the third at phone widths. */
 @media(max-width:940px){

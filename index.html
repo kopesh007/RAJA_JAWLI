@@ -13,6 +13,8 @@
   <link rel="preload" href="assets/exterior.webp" as="image">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="collections.css">
+  <link rel="stylesheet" href="top-collections.css">
+  <link rel="stylesheet" href="category-rack.css">
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     document.documentElement.classList.add('opening','cinematic');
@@ -20,6 +22,7 @@
   <script defer src="assets/walk/timeline.js"></script>
   <script defer src="walk-player.js"></script>
   <script defer src="showroom.js"></script>
+  <script defer src="category-rack.js"></script>
   <script defer src="collection.js"></script>
 </head>
 <body>
@@ -216,11 +219,83 @@
             <button id="nextMood" aria-label="Next collection" aria-controls="collectionRail"><svg><use href="#arrow"/></svg></button>
           </div>
         </div>
+        <a class="featured-link" href="#top-collections" data-action="featured">Explore Top Collections <svg aria-hidden="true"><use href="#down"/></svg></a>
       </section>
     </div>
   </div>
   <div id="travel" aria-hidden="true"></div>
 </main>
+<div id="shop" hidden>
+<section id="top-collections" aria-labelledby="featuredTitle">
+  <div class="featured-inner">
+    <header class="featured-heading">
+      <p class="featured-kicker">Top Collections</p>
+      <h2 id="featuredTitle" tabindex="-1">Find your <em>signature drape.</em></h2>
+    </header>
+    <div class="featured-stage" id="featuredStage" role="group" aria-label="Featured saree looks" tabindex="0"></div>
+    <div class="featured-picker" role="group" aria-label="Choose a featured look">
+      <button class="featured-arrow" id="previousLook" type="button" aria-label="Previous look" aria-controls="featuredStage"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div class="featured-swatches" id="featuredSwatches"></div>
+      <button class="featured-arrow" id="nextLook" type="button" aria-label="Next look" aria-controls="featuredStage"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <div class="featured-detail">
+      <div class="featured-copy" id="featuredCopy" aria-live="polite" aria-atomic="true">
+        <h3 id="featuredName"></h3>
+        <p id="featuredDescription"></p>
+      </div>
+      <dl class="featured-notes">
+        <div><dt>The drape</dt><dd id="featuredDrape"></dd></div>
+        <div><dt>Pair it with</dt><dd id="featuredPairing"></dd></div>
+      </dl>
+      <button class="featured-save" id="featuredSave" type="button" data-action="favorite" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#heart"/></svg><span>Save to Wishlist</span>
+      </button>
+      <a class="featured-rack-link" id="browseCategories" href="#category-rack">Browse by category <svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+  </div>
+</section>
+<section id="category-rack" aria-labelledby="categoryTitle">
+  <div class="rack-inner">
+    <header class="rack-heading">
+      <p class="rack-kicker">Shop by category</p>
+      <h2 id="categoryTitle" tabindex="-1">Try the <em>Look.</em></h2>
+      <button type="button" class="rack-wishlist" data-action="saved" aria-label="View wishlist"><svg aria-hidden="true"><use href="#heart"/></svg><span>Wishlist</span></button>
+      <p>Choose a look to explore the collection.</p>
+    </header>
+    <div class="rack-categories" id="rackCategories" role="group" aria-label="Clothing categories" aria-roledescription="carousel"></div>
+    <div class="rack-nav">
+      <button type="button" id="lookPrev" aria-label="Previous category" aria-controls="rackCategories"><svg aria-hidden="true" class="reverse"><use href="#arrow"/></svg></button>
+      <div class="rack-position" id="lookPosition" aria-live="polite"></div>
+      <button type="button" id="lookNext" aria-label="Next category" aria-controls="rackCategories"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+  <div class="rack-selection" id="rackSelection" hidden>
+    <p class="rack-kicker">The collection</p>
+    <h3 id="rackName" tabindex="-1"><span id="rackLabel"></span> <em>on the rail.</em></h3>
+    <div id="rackFilters" role="group" aria-label="Switch collection"></div>
+    <div class="rack-display" id="rackDisplay" role="group" aria-labelledby="rackName">
+      <ul id="rackList" class="rack-list"></ul>
+    </div>
+    <div class="rack-nav">
+      <button id="rackPrevious" type="button" aria-controls="rackDisplay" aria-label="Previous garments"><svg aria-hidden="true" class="reverse"><use href="#arrow"/></svg></button>
+      <p id="rackStatus" role="status">Select a hanger for a closer look</p>
+      <button id="rackNext" type="button" aria-controls="rackDisplay" aria-label="Next garments"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <p class="rack-disclosure">Illustrative styles. Ask in store about availability.</p>
+  </div>
+</section>
+</div>
+<dialog class="rack-preview" id="rackPreview" aria-labelledby="rackPreviewTitle">
+  <button id="closeRackPreview" type="button" aria-label="Close garment preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  <button id="piecePrev" type="button" aria-label="Previous garment"><svg aria-hidden="true" class="reverse"><use href="#arrow"/></svg></button>
+  <div class="rack-preview-inner">
+    <span id="rackPreviewImage" class="rack-art" aria-hidden="true"></span>
+    <h3 id="rackPreviewTitle" aria-live="polite"></h3>
+    <p id="rackPreviewNotes"></p>
+    <button id="rackSave" type="button" data-action="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#heart"/></svg><span>Save to Wishlist</span></button>
+  </div>
+  <button id="pieceNext" type="button" aria-label="Next garment"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</dialog>
 <dialog id="panel" aria-labelledby="panelTitle">
   <div class="panel-head"><button id="panelBack" aria-label="Back" hidden><svg class="reverse"><use href="#arrow"/></svg></button><h2 id="panelTitle"></h2><button id="closePanel" aria-label="Close"><svg><use href="#close"/></svg></button></div>
   <div id="panelContent"></div>

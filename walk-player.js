@@ -212,17 +212,27 @@
         }
       }
       for (const j of sequence) request(j,j===k?'high':'auto');
-      request(k+2*dir,'low');
+      // Prefetch compressed packets without growing the decoded bitmap cache.
+      for (let ahead=2;ahead<=4;ahead++) request(k+ahead*dir,'low');
       decodeNext();
     }
-    function draw(value) {
-      if (dead) return false;
-      const n=Math.min(last,Math.max(first,value));
+    function interval(n) {
       let index=Math.min(count-2,Math.max(0,Math.floor(n)-first));
       // Source intervals vary. Give larger movements more time and skip duplicates.
       while (index>0 && times[index]>n) index--;
       while (index<count-2 && times[index+1]<=n) index++;
-      const lo=first+index;
+      return index;
+    }
+    function ready(n) {
+      if (dead) return false;
+      const lo=first+interval(n);
+      prepare(lo);
+      return images.has(lo) && images.has(lo+1);
+    }
+    function draw(value) {
+      if (dead) return false;
+      const n=Math.min(last,Math.max(first,value));
+      const index=interval(n), lo=first+index;
       prepare(lo);
       const a=images.get(lo),b=images.get(lo+1);
       if (!a || !b) return false;
@@ -238,6 +248,6 @@
         return true;
       } catch { close(); return false; }
     }
-    return {draw,prepare,close};
+    return {draw,prepare,ready,close};
   };
 })();

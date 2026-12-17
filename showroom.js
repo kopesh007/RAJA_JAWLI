@@ -5,6 +5,7 @@
   const main = $('home'), stage = $('stage'), photo = $('photography');
   const viewport = main.querySelector('.viewport'), screens = $('screens');
   const experience = main.querySelector('.experience'), archive = $('collections');
+  const shop = $('shop');
   const topbar = viewport.querySelector('.topbar');
   const homeLink = main.querySelector('.home-link'), archiveLink = main.querySelector('nav [data-action="archive"]');
   const video = $('walk'), still = $('still');
@@ -21,27 +22,16 @@
   const smooth = x => (x = clamp(x), x*x*(3-2*x));
   const mix = (a,b,p) => a+(b-a)*p;
   const stills = ['welcome', 'aisle', 'drape', 'closeup'];
-  // Anchor each scene to its visual landmark. Distance follows the walk,
-  // including the seated turn, with no stationary span behind the headline.
-  const exteriorStop = .055, doorway = .225;
-  const inside = .37;
-  const stops = [inside,.515,.69,1];
-  const frames = [116,150,194,300];
-  function segment(p) {
-    const i=p<stops[1] ? 0 : p<stops[2] ? 1 : 2;
-    return i+clamp((p-stops[i])/(stops[i+1]-stops[i]));
+  // Scroll chooses a destination. The tour and manual navigation share the
+  // same clock, including across chapter boundaries and on the way back.
+  const exteriorFrame=63, frames=[116,150,194,300];
+  const frameMs=1000/20;
+  const meter=stage.querySelector('.meter');
+  function segment(f) {
+    const i=f<frames[1] ? 0 : f<frames[2] ? 1 : 2;
+    return i+clamp((f-frames[i])/(frames[i+1]-frames[i]));
   }
-  // Shared endpoint velocities keep the camera continuous across chapter changes.
-  const knots=[doorway,...stops], landmarks=[77,...frames];
-  const rates=[(77-58)/doorway,250,240,305,338];
-  const at = position => {
-    if (position<doorway) return mix(58,77,position/doorway);
-    const i=position<inside ? 0 : Math.min(3,1+Math.floor(segment(position)));
-    const length=knots[i+1]-knots[i], t=clamp((position-knots[i])/length);
-    return mix(landmarks[i],landmarks[i+1],smooth(t))+
-      length*t*(1-t)*((1-t)*rates[i]-t*rates[i+1]);
-  };
-  let current = -1, progress = 0, stepSize, overflow, w, h, ribbonHeight;
+  let current = -1, stepSize, w, h, ribbonHeight;
   const surface = $('walkFrames');
   let player, framePosition=52, paintedFrame=52;
   let desiredFrame = 52, failed = false, guided = false, ticking = false, lastTime;
@@ -51,8 +41,10 @@
     w = stage.clientWidth;
     h = stage.clientHeight;
     ribbonHeight = ticker.offsetHeight;
-    stepSize = $('travel').offsetHeight / last;
-    overflow = Math.max(0, archive.offsetHeight - viewport.offsetHeight);
+    const travel = $('travel').offsetHeight;
+    stepSize = travel / last;
+    const overflow = Math.max(0, archive.offsetHeight - experience.offsetHeight);
+    main.style.setProperty('--tour-distance',travel+'px');
     main.style.setProperty('--extra-height',overflow+'px');
   }
 
@@ -162,8 +154,8 @@
   silk.onload = () => { paintedMs=-1; paintFabric(); };
   if (!motion.matches && !limited) silk.src = 'assets/silk.webp';
 
-  function entrance(p) {
-    const opening = p<inside;
+  function entrance(f) {
+    const opening = f<frames[0];
     if (main.inert!==opening || root.classList.contains('opening')!==opening) {
       root.classList.toggle('opening',opening);
       main.inert = opening;
@@ -171,7 +163,7 @@
     if (!opening) return;
     paintFabric();
     if (fabricMs===fullMs) {
-      const visible = 1-smooth((p-exteriorStop)/.05);
+      const visible = 1-smooth((f-exteriorFrame)/5);
       advance.style.setProperty('--hint',visible);
       advance.style.pointerEvents=visible>.15 ? 'auto':'none';
     }
@@ -192,16 +184,13 @@
     if (Math.abs(video.currentTime-t) > .01) video.currentTime = t;
     else if (video.readyState>=2) video.classList.toggle('ready',desiredFrame!==52);
   }
-  function render(p) {
-    progress = clamp(p);
-    entrance(progress);
-    const walk = segment(progress)/3;
+  function render(frame) {
+    framePosition=frame;
+    desiredFrame=Math.round(frame);
+    entrance(frame);
+    const walk = segment(frame)/3;
     changeScene(walk < .155 ? 0 : walk < .49 ? 1 : walk < .85 ? 2 : 3);
-    stage.style.setProperty('--progress', .25+.75*walk);
-    // A single wheel tick reveals the facade while the silk is still falling.
-    const release = clamp((fabricMs-coverMs)/fallMs);
-    framePosition = mix(52,at(progress),smooth(release));
-    desiredFrame = Math.round(framePosition);
+    meter.style.setProperty('--progress', .25+.75*walk);
     paintScene();
   }
   function paintScene() {
@@ -228,7 +217,7 @@
   video.addEventListener('error', () => {
     failed = true;
     video.classList.remove('ready');
-    render(progress);
+    render(framePosition);
   });
   video.addEventListener('seeked',() => {
     // Show a decoded intermediate frame even if the next seek is already queued.
@@ -262,39 +251,47 @@
     else loadVideo();
   }
 
-  // Each native scroll interval requests one more scene. Distances never
-  // enter the playback clock, including when a fling spans several scenes.
-  const walkMs = 5680, handoffMs = 1200;
-  const walkEnd = fullMs + walkMs;
-  const beats = [0,fullMs,...stops.map(p=>fullMs+walkMs*(p-exteriorStop)/(1-exteriorStop)),walkEnd+handoffMs];
+  const handoffMs=1400;
+  const beats=[0,fullMs,...frames.map(f=>fullMs+(f-exteriorFrame)*frameMs)];
+  const walkEnd=beats[beats.length-1];
+  beats.push(walkEnd+handoffMs);
   const last = beats.length-1;
-  let time = 0, goal = 0, nativeY = 0, extra = 0, shortcut = false, focusTitle = false;
-  let shownOffset = -1;
+  let time = 0, goal = 0, nativeY = 0, shortcut = false, focusTitle = false;
+  let shownOffset = -1, velocity=0, waitingSince;
 
+  function frameAt(ms) {
+    if (ms>=fullMs) return exteriorFrame+(Math.min(ms,walkEnd)-fullMs)/frameMs;
+    // Ease out from behind the silk, matching the walk speed at the seam.
+    const t=clamp((ms-coverMs)/fallMs);
+    return mix(52,exteriorFrame,smooth(t)) - t*t*(1-t)*fallMs/frameMs;
+  }
   function sceneAt(t,dir) {
     const i = beats.findIndex(ms=>ms>=t);
     return dir>0 ? i : beats[i]===t ? i : i-1;
   }
-  function syncScroll(index) {
+  function syncScroll(index, preservePage=true) {
     // Commit only at a stop. This leaves touch inertia and pinch zoom native.
-    const y = Math.round(index*stepSize + (index===last ? extra : 0));
+    const y = Math.round(index*stepSize);
+    if (preservePage && index===last && !shop.hidden && scrollY>=y) {
+      nativeY=scrollY;
+      return;
+    }
     if (Math.abs(scrollY-y)>.5) window.scrollTo(0,y);
     nativeY = window.scrollY;
   }
   function handoff(u) {
     const browsing = u===1, moving = u>0 && !browsing;
-    const offset = smooth(u)*(h+ribbonHeight+extra);
-    if (shownOffset!==offset) {
-      screens.style.transform = offset ? 'translate3d(0,'+(-offset)+'px,0)' : '';
-      shownOffset=offset;
-    }
+    const offset = smooth(u)*(h+ribbonHeight);
+    if (shownOffset===offset && !focusTitle) return;
+    screens.style.transform = offset ? 'translate3d(0,'+(-offset)+'px,0)' : '';
+    shownOffset=offset;
     viewport.classList.toggle('changing',moving);
     viewport.classList.toggle('browsing',browsing);
-    viewport.classList.toggle('past-heading',browsing && extra>18);
-    topbar.inert=moving || (browsing && extra>18);
+    topbar.inert=moving;
     archive.classList.toggle('revealed',u>.31);
     experience.inert = u>0;
     archive.inert = !browsing;
+    shop.hidden = !browsing;
     if (browsing!==archiveLink.hasAttribute('aria-current')) {
       (browsing ? homeLink : archiveLink).removeAttribute('aria-current');
       (browsing ? archiveLink : homeLink).setAttribute('aria-current','page');
@@ -309,14 +306,14 @@
     if (u===1 || time<walkEnd) shortcut=false;
     if (!shortcut) {
       fabricMs = Math.min(time,fullMs);
-      const p = time<fullMs ? exteriorStop*smooth(time/fullMs) :
-        mix(exteriorStop,1,clamp((time-fullMs)/walkMs));
-      if (p!==progress || time<=fullMs || paintedMs===-1) render(p);
+      const frame=frameAt(time);
+      if (frame!==framePosition || time<=fullMs || paintedMs===-1) render(frame);
     }
     handoff(u);
   }
   function stop() {
     if (!guided) return;
+    velocity=0;
     guided=false;
     goal=time;
     stage.classList.remove('guided');
@@ -326,13 +323,43 @@
     tourBtn.querySelector('use').setAttribute('href','#arrow');
     syncScroll(sceneAt(time,1));
   }
+  // Accelerate and brake only near a start, reversal or stop. Extending
+  // the target during a fling never increases the cruising speed.
+  function nextTime(dt) {
+    if (time===goal || motion.matches) return goal;
+    const distance=goal-time, ramp=160;
+    const target=Math.sign(distance)*Math.min(1,Math.sqrt(2*Math.abs(distance)/ramp));
+    velocity+=Math.max(-dt/ramp,Math.min(dt/ramp,target-velocity));
+    const next=Math.max(0,Math.min(beats[last],time+velocity*dt));
+    return distance>0 ? Math.min(goal,next) : Math.max(goal,next);
+  }
+  function buffering(next,now) {
+    if (motion.matches || limited || failed || shortcut || next===time ||
+        next<=coverMs || Math.min(next,time)>=walkEnd) return false;
+    const frame=frameAt(next);
+    const ready=player ? player.ready(frame) : video.readyState>=2 &&
+      Math.abs(video.currentTime*30+.8-frame)<1.5;
+    if (ready) return false;
+    // Freeze the clock and keep the last good image. Never catch up by
+    // skipping frames, and never trap the visitor on a broken packet.
+    waitingSince ??= now;
+    if (now-waitingSince<1800) return true;
+    if (player) player.close();
+    else {
+      failed=true;
+      video.classList.remove('ready');
+    }
+    return false;
+  }
   function tick(now) {
     ticking=false;
-    const dt=Math.max(0,Math.min(80,now-(lastTime ?? now)));
+    const dt=Math.max(0,Math.min(40,now-(lastTime ?? now)));
     lastTime=now;
-    const stride=guided ? dt*(walkEnd-beats[2])/9600 : dt;
-    if (motion.matches || Math.abs(goal-time)<=stride) time=goal;
-    else time+=Math.sign(goal-time)*stride;
+    const next=nextTime(dt);
+    if (buffering(next,now)) { queue(); return; }
+    waitingSince=undefined;
+    time=next;
+    if (time===goal) velocity=0;
     present();
     if (time!==goal) queue();
     else {
@@ -346,13 +373,14 @@
   }
   function requestScene(index) {
     goal=beats[Math.max(0,Math.min(index,last))];
-    if (goal<beats[last]) focusTitle=false;
+    if (goal<beats[last]) {
+      focusTitle=false;
+    }
     archive.classList.remove('instant');
     queue();
   }
   function browse() {
     stop();
-    extra=0;
     focusTitle=true;
     if (time<walkEnd) {
       // Keep the current photograph in place while the gallery comes up.
@@ -360,13 +388,12 @@
       time=walkEnd;
     }
     requestScene(last);
-    syncScroll(last);
+    syncScroll(last,false);
   }
   function tour(restart=false) {
     if (guided && !restart) { stop(); return; }
     if (restart || time>=walkEnd-90) {
       time=beats[2];
-      extra=0;
       present();
       syncScroll(2);
     }
@@ -380,7 +407,7 @@
   }
   function step(dir) {
     stop();
-    const from = beats.includes(goal) ? goal : time;
+    const from = (goal-time)*dir<0 || !beats.includes(goal) ? time : goal;
     const index=sceneAt(from,dir)+(beats.includes(from) ? dir : 0);
     if (index===last) focusTitle=true;
     requestScene(index);
@@ -396,7 +423,8 @@
     nativeY=y;
     const dir=Math.sign(delta);
     const end=Math.round(last*stepSize);
-    extra=Math.min(overflow,Math.max(0,y-end));
+    // Below the walkthrough, both collection sections live in document flow.
+    if (y>=end && time===beats[last] && goal===time) return;
     if (guided) stop();
     // Reverse from the visible frame, even when the old input was far ahead.
     if ((goal-time)*dir<0 && y>0 && y<end) {
@@ -416,7 +444,7 @@
     },{passive:true});
   });
   document.addEventListener('keydown', e => {
-    if ($('panel').open || $('focusView').open || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
       if (time===beats[last]) return;
       e.preventDefault();
@@ -426,8 +454,7 @@
 
   function resize() {
     measure();
-    extra=Math.min(extra,overflow);
-    render(progress);
+    render(framePosition);
     handoff(clamp((time-walkEnd)/handoffMs));
     if (!guided && beats.includes(goal)) syncScroll(beats.indexOf(goal));
   }
@@ -448,15 +475,25 @@
     stop();
     measure();
     shortcut=focusTitle=false;
-    extra=0;
-    const direct=location.hash==='#collections';
+    velocity=0;
+    waitingSince=lastTime=undefined;
+    const target={ '#top-collections':'featuredTitle', '#category-rack':'categoryTitle' }[location.hash];
+    const direct=Boolean(target) || location.hash==='#collections';
     archive.classList.toggle('instant',direct);
     time=goal=direct ? beats[last] : 0;
-    syncScroll(direct ? last : 0);
+    syncScroll(direct ? last : 0,false);
     present();
+    if (target) {
+      const heading=$(target);
+      heading.closest('section').scrollIntoView();
+      heading.focus({preventScroll:true});
+      nativeY=scrollY;
+    }
   }
   function home() {
-    if (location.hash==='#collections') history.replaceState(null,'',location.pathname+location.search);
+    if (['#collections','#top-collections','#category-rack'].includes(location.hash)) {
+      history.replaceState(null,'',location.pathname+location.search);
+    }
     resetEntrance();
     advance.focus({preventScroll:true});
   }
@@ -477,5 +514,9 @@
     e.currentTarget.querySelector('use').setAttribute('href',paused?'#play':'#pause');
   };
   resetEntrance();
+  if (time===0 && !motion.matches && !limited) {
+    root.classList.add('priming');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('priming')));
+  }
   startPlayer();
 })();

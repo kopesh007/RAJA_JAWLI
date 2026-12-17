@@ -57,9 +57,8 @@ svg{width:1.25em;height:1.25em;display:block;fill:none;stroke:currentColor;strok
   left:50%;top:calc(clamp(16px,3.15vh,40px) + env(safe-area-inset-top));
   width:min(89%,1560px);min-height:var(--nav-height);padding:8px clamp(11px,1.05vw,20px) 8px clamp(25px,2vw,44px);
   transform:translateX(-50%);border:1px solid #efd28baf;border-radius:80px;
-  background:linear-gradient(107deg,#350817f2,#401519df 54%,#390f1aee);
+  background:linear-gradient(107deg,#350817f2,#401519eb 54%,#390f1aee);
   box-shadow:0 10px 34px #28000b42,inset 0 1px #ffe0a111;
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   transition:transform .6s var(--ease),opacity .6s
 }
 .opening .topbar{opacity:0;transform:translate(-50%,-40%)}
@@ -98,21 +97,19 @@ nav .home-link{padding-inline:1.4em}
 .tour-btn{--btn:clamp(44px,3.57vw,64px);gap:.95em;margin-left:.25em;font-size:clamp(13px,1.02vw,18px)}
 .chapter{
   position:absolute;bottom:clamp(72px,10.2vh,145px);left:var(--edge);right:var(--edge);z-index:1;
-  pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-18px);filter:blur(5px);
-  transition:opacity .32s,transform .46s var(--ease),filter .35s,visibility 0s .42s
+  pointer-events:none;opacity:0;transition:opacity .52s
 }
-.chapter.current{opacity:1;visibility:visible;transform:none;filter:none;transition-duration:.55s,.72s,.55s,0s;transition-delay:.06s,.06s,.06s,0s}
+.chapter.current{opacity:1}
 .chapter.current button{pointer-events:auto}
 .eyebrow,.subtitle{width:fit-content;gap:1em;color:#ffe8b6;font-size:clamp(11px,.84vw,15px);font-weight:750;line-height:1.3;letter-spacing:.14em;text-transform:uppercase}
-.eyebrow{border:1px solid #f1c8787d;padding:.56em 1.22em .56em 1.02em;border-radius:40px;background:#2b0d14a3;backdrop-filter:blur(10px)}
+.eyebrow{border:1px solid #f1c8787d;padding:.56em 1.22em .56em 1.02em;border-radius:40px;background:#2b0d14c2}
 .eyebrow svg{width:1.7em;height:1.42em;color:#ffcf74}
 .eyebrow b{font-size:.68em;color:#edb451}
 h1,.chapter h2{font-size:clamp(62px,min(6.15vw,10.6vh),135px);line-height:1.075;font-weight:800;letter-spacing:-.062em;margin:.24em 0 .3em;text-shadow:0 3px 15px #1e000761,0 1px 3px #2403093a;color:#fff}
 .chapter p{max-width:31em;line-height:1.6;font-size:clamp(16px,1.28vw,23px);font-weight:575;letter-spacing:.005em;color:#fffaf2;text-shadow:0 1px 7px #150402c4}
 .actions{gap:clamp(12px,1.12vw,22px);margin-top:clamp(24px,3.6vh,48px)}
-.opening .current>*{opacity:0;transform:translateY(26px);filter:blur(7px)}
-.chapter>*{transition:opacity .75s var(--ease),transform .9s var(--ease),filter .84s var(--ease)}
-.chapter>:nth-child(2){transition-delay:.07s}.chapter>:nth-child(3){transition-delay:.14s}.chapter>:nth-child(4){transition-delay:.21s}
+.opening .current>*{opacity:0}
+.chapter>*{transition:opacity .52s}
 .chapter.aside h2{font-size:clamp(40px,4.2vw,84px)}
 .chapter.right{bottom:22%;text-align:right}
 .right p,.right .subtitle{margin-left:auto}
@@ -130,7 +127,7 @@ h1,.chapter h2{font-size:clamp(62px,min(6.15vw,10.6vh),135px);line-height:1.075;
 .pins button:hover span,.pins button:focus-visible span{opacity:1}
 .pins button:hover i{transform:scale(1.22)}
 .steps{position:absolute;z-index:2;right:var(--edge);bottom:clamp(27px,5.8vh,76px);gap:1.15em}
-.steps .round{background:#22080e47;border-color:#fff8;width:clamp(40px,3.2vw,60px);backdrop-filter:blur(10px)}
+.steps .round{background:#22080e70;border-color:#fff8;width:clamp(40px,3.2vw,60px)}
 .meter{gap:12px;letter-spacing:.06em;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #27000f}
 .meter span:last-child{opacity:.77}
 .track{height:2px;width:clamp(58px,6.5vw,120px);background:#fff5}
@@ -142,6 +139,8 @@ h1,.chapter h2{font-size:clamp(62px,min(6.15vw,10.6vh),135px);line-height:1.075;
 @keyframes wheel{0%,100%{transform:translateY(0);opacity:0}20%{opacity:1}75%{transform:translateY(6px);opacity:.8}}
 .steps,.scroll-hint,.ticker{transition:opacity .6s .22s}
 .opening :is(.steps,.scroll-hint,.ticker){opacity:0}
+/* Paint the first scene once under the opaque logo before the walk begins. */
+.opening.priming :is(.topbar,.current>*,.steps,.scroll-hint,.ticker,#stage .shade){opacity:1;transition:none}
 .ticker{display:flex;align-items:center;height:calc(var(--ribbon) + var(--safe));padding-bottom:var(--safe);position:relative;color:#ffdc90;overflow:hidden;border-top:1px solid #ddae63;background:linear-gradient(#550c21,#3e081a);box-shadow:0 -6px 18px #290a081c;flex:none}
 .ribbon,.repeat,.repeat span{display:flex;align-items:center;flex:none;width:max-content}
 .ribbon{animation:marquee 43s linear infinite}
