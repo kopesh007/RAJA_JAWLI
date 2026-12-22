@@ -200,3 +200,16 @@
 .save-edit[aria-pressed=true] svg{fill:currentColor}
 .save-edit:hover{background:#751332}
 .save-edit:focus-visible{outline-color:var(--ruby);outline-offset:4px}
+
+/* Keep the original six-window scale as the archive grows. */
+@media(min-width:941px){
+  #collectionRail{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:30px 0;margin-block:-30px}
+  #collectionRail .mood{flex:0 0 calc((100% - 5 * var(--space))/6);scroll-snap-align:start;outline-offset:0}
+  #collectionRail .mood:first-child{margin-left:auto}
+  #collectionRail .mood:last-child{margin-right:auto}
+  .gallery-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px var(--gutter) 0;color:var(--wine)}
+  .gallery-controls button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #9536504d}
+  .gallery-track{height:2px;width:clamp(140px,17vw,340px);background:#e9dfd2}
+  .gallery-track i{display:block;height:100%;width:var(--portion,100%);background:#9b213e;transform:translateX(var(--offset,0%))}
+}
+.mood-name{overflow-wrap:anywhere;max-width:100%}

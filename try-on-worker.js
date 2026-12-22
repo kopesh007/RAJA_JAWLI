@@ -2,7 +2,7 @@
 
 // One worker per camera session. Only local assets are used. Return landmarks
 // and a small silhouette mask, never store or transmit the shopper's photos.
-importScripts('assets/mediapipe/vision_bundle.js');
+importScripts('try-on-runtime.js');
 
 async function start() {
   const root = new URL('assets/mediapipe/', self.location.href).href;

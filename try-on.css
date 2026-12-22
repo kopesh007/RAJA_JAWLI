@@ -22,11 +22,13 @@
 .fit-bar {padding:calc(13px + env(safe-area-inset-top)) 4% 13px;background:linear-gradient(115deg,#4a0d20,#2c0c17)}
 .fit-bar small {color:#eabc76;letter-spacing:.17em;font-size:.65rem;font-weight:750;text-transform:uppercase}
 .fit-bar h2 {font:normal clamp(20px,3.5vw,31px)/1.13 Georgia,serif;margin:.09em 0}
-#fitClose,#fitFlip {
+#fitBrowse {margin-left:auto;display:flex;gap:7px}
+#fitIndex {white-space:nowrap;letter-spacing:.06em}
+#fitClose,#fitFlip,#fitBrowse button {
   display:grid;place-items:center;
   width:46px;height:46px;flex:none;border:1px solid #fff6;border-radius:50%;
 }
-#fitClose:hover,#fitFlip:hover {background:var(--wine)}
+#fitClose:hover,#fitFlip:hover,#fitBrowse button:hover {background:var(--wine)}
 #fitStage {position:relative;isolation:isolate;background:radial-gradient(ellipse,#531928,#160b10 72%);overflow:hidden}
 #fitFeed,#fitMirror {position:absolute;inset:0;object-fit:contain;width:100%;height:100%;pointer-events:none}
 #fitFeed {opacity:0}
@@ -43,6 +45,54 @@
   width:max-content;max-width:90%;border-radius:24px;padding:7px 16px;font-size:.8rem;
 }
 #fitStage.tracking .fit-message {opacity:0;pointer-events:none}
+.fit-message {max-height:94%;overflow:auto}
+#fitCompare {position:absolute;bottom:16px;left:16px;background:#210318c9;color:#fff7e9;
+  min-height:44px;padding:0 17px;border-radius:24px;border:1px solid #fff6;font-size:.82rem;font-weight:700}
+#fitCompare[aria-pressed=true] {color:#361020;background:#ffda99}
+#fitStage.original #fitFeed {opacity:1}
+#fitStage.original #fitMirror,#fitStage.original .fit-message {visibility:hidden}
+#fitCloudView,#fitCloudView canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#fitStage.original #fitCloudView {visibility:hidden}
+#fitCloudView video {width:100%;height:100%;object-fit:contain}
+#fitStage.selfie #fitCloudView video {transform:scaleX(-1)}
+#fitModes button[hidden] {display:none}
+#fitModes:has([aria-controls=fitCloudPanel]:not([hidden])) {flex-wrap:wrap}
+#fitModes:has([aria-controls=fitCloudPanel]:not([hidden])) button {padding-inline:clamp(5px,1.5vw,14px)}
+#fitModes [role=group] {flex-wrap:wrap;justify-content:center;max-width:100%}
+#fitModes button:disabled {opacity:.55}
+#fitCloudView .xmax-view {position:absolute;inset:0}
+#fitStage.selfie #fitCloudView .xmax-view {transform:scaleX(-1)}
+#fitStage.selfie #fitCloudView .xmax-view video {transform:none}
+#fitCloudView .xmax-view canvas {position:static}
+#fitModes {display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto 4px}
+#fitModes [role=group] {display:flex;padding:3px;border-radius:28px;background:#18070e;border:1px solid #eabc7640}
+#fitModes button {
+  min-height:36px;border-radius:22px;font:650 .82rem/1.25 Manrope,sans-serif;
+  color:#ffe7c0;white-space:nowrap;padding:7px 16px;
+}
+#fitModes button {display:flex;align-items:center;justify-content:center;gap:6px}
+#fitModes button[aria-pressed=true] {background:linear-gradient(110deg,#ffe7ae,#edbd76);color:#421427}
+#fitModes :focus-visible {outline:2px solid #fff;outline-offset:2px}
+#fitModes svg {width:16px;height:16px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round}
+#fitModes[hidden],#fitCloudView[hidden] {display:none}
+#fitInfo {max-width:670px;margin:auto}
+#fitCloudPanel {
+  position:absolute;inset:auto 0 12px;margin:auto;max-height:calc(100% - 24px);overflow:auto;
+  width:min(436px,95%);padding:18px 20px;color:#fff5df;background:#300e1afa;
+  border:1px solid #eabc7666;border-radius:20px;box-shadow:0 10px 35px #12020966;
+}
+#fitCloudPanel h3 {margin:0 28px 0 0;color:#ffda99;font:normal 1.32rem/1.15 Georgia,serif}
+#fitCloudPanel p {margin:8px 0 0;font-size:.84rem;line-height:1.45}
+#fitCloudDismiss {position:absolute;right:5px;top:6px;width:42px;height:42px;display:grid;place-items:center}
+#fitCloudDismiss svg {width:18px;height:18px;stroke:currentColor;fill:none}
+#fitCloudStart,#fitCloudKey {
+  display:inline-block;margin-top:14px;padding:11px 18px;font-size:.85rem;font-weight:750;
+  border-radius:22px;background:#ffda99;color:#361020;text-decoration:none;
+}
+#fitCloudStart[hidden],#fitCloudKey[hidden],#fitCloudPanel[hidden] {display:none}
+#fitModes [aria-expanded=true] {box-shadow:inset 0 0 0 1px #ffda99}
+#fitModes [aria-busy=true] {opacity:.7}
+#fitStage:has(#fitCloudPanel:not([hidden])) :is(#fitCompare,#fitFlip) {visibility:hidden}
 #fitRetry {margin-top:18px;background:#ffd993;color:#3c0818;border-radius:30px;font-weight:800;padding:12px 24px}
 #fitLocalLink {width:fit-content;margin:20px auto;text-decoration:none}
 #fitLocal p {font-size:.85rem;color:#eed5c9}
@@ -53,6 +103,11 @@
 #fitAdjust input {min-width:0;width:100%;height:38px;accent-color:#ffd08a;cursor:pointer;margin:0}
 #fitReset {color:#ffda99;font-weight:700;padding:10px 4px;font-size:.86rem}
 @media(max-width:520px) {
+  #fitModes {gap:5px;flex-wrap:wrap}
+  #fitModes button {padding:7px 10px;font-size:.76rem}
+  .fit-bar {gap:8px}
+  #fitBrowse {gap:4px}
+  #fitBrowse button,#fitClose {height:41px;width:41px}
   #fitAdjust label {flex-direction:column;gap:0;align-items:start;flex:1}
   .try-actions {gap:6px}
   .rack-preview-inner {max-width:95vw}
@@ -61,6 +116,8 @@
   }
 }
 @media(max-height:490px) {
+  #fitModes {margin:3px auto}
+  #fitModes button {min-height:30px;padding-block:4px}
   .fit-bar {padding:4px 3%}
   .fit-bar small {display:none}
   #fitting footer {padding:0 4% 4px}

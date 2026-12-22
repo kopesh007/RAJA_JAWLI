@@ -10,82 +10,7 @@
   const behavior = () => reduced.matches ? 'instant' : 'smooth';
   const wrap = (value, n) => ((value % n) + n) % n;
 
-  // The transparent sheets have different natural margins. Each row describes
-  // the hook, hem and column boundaries in the original 1536 × 1024 photo.
-  const categories = [
-    {
-      id:'sarees', label:'Sarees', model:[0,417],
-      sheets:[
-        [10,1020,[0,504,1024,1536]],
-        [179,824,[7,275,517,767,1014,1265,1536]]
-      ],
-      styles:[
-        ['Crimson wedding silk','Crimson folds with a broad antique-gold floral border.'],
-        ['Emerald zari saree','Emerald silk, gold florals and a magenta edge.'],
-        ['Aubergine silk','Deep plum with scattered gold motifs.'],
-        ['Cobalt silk','Royal blue with small woven gold flowers.'],
-        ['Ivory brocade','Soft ivory with a luminous gold border.'],
-        ['Magenta temple silk','A magenta drape with a deep green and gold hem.'],
-        ['Marigold silk','Sunlit yellow with a contrasting red border.'],
-        ['Peacock teal','Teal folds edged in intricate gold zari.'],
-        ['Coral checks','A fine gold grid over coral pink.']
-      ]
-    },
-    {
-      id:'shirts', label:'Shirts', model:[418,778],
-      sheets:[
-        [72,933,[0,506,1026,1536]],
-        [268,704,[8,265,519,770,1020,1272,1536]]
-      ],
-      styles:[
-        ['Ivory button-down','Warm ivory with a subtle woven texture.'],
-        ['Bottle-green shirt','Deep green with a soft collar and chest pocket.'],
-        ['Wine check shirt','A small wine-and-ivory check.'],
-        ['Sky blue Oxford','A pale blue button-down with a single chest pocket.'],
-        ['Navy plaid','A bold white check on navy.'],
-        ['Mustard shirt','A warm ochre shirt with a textured finish.'],
-        ['Blue pinstripe','Fine blue stripes on a crisp white shirt.'],
-        ['Terracotta shirt','Earthy rust with tonal buttons.'],
-        ['Midnight black','A classic black shirt with a neat button-down collar.']
-      ]
-    },
-    {
-      id:'pants', label:'Pants', model:[778,1128],
-      sheets:[
-        [10,1008,[0,512,1024,1536]],
-        [173,854,[12,274,521,768,1013,1270,1536]]
-      ],
-      styles:[
-        ['Navy tailored pants','Straight navy trousers with a pressed crease.'],
-        ['Sand chinos','A light beige pair with a clean, straight leg.'],
-        ['Charcoal trousers','Dark trousers with a subtle woven pattern.'],
-        ['Washed blue jeans','Mid-blue denim with a faded finish.'],
-        ['Olive chinos','A straight cut in soft olive green.'],
-        ['Black dress pants','Classic black with a sharp front crease.'],
-        ['Ivory trousers','A light, relaxed pair in warm ivory.'],
-        ['Indigo jeans','Deep indigo with contrasting stitching.'],
-        ['Chestnut chinos','A warm brown pair with slanted pockets.']
-      ]
-    },
-    {
-      id:'kidswear', label:'Kidswear', model:[1128,1536],
-      sheets:[
-        [61,940,[0,501,1044,1536]],
-        [265,737,[0,270,515,777,1031,1275,1536]]
-      ],
-      styles:[
-        ['Mustard floral dress','A flared skirt with little white flowers.'],
-        ['Magenta pavadai set','A festive blouse and skirt finished with gold.'],
-        ['Teal kurta set','A teal kurta paired with off-white bottoms.'],
-        ['Ruby party dress','Embroidered flowers and a gold bow.'],
-        ['Ivory festive dress','Gold motifs and a wide brocade hem.'],
-        ['Rose tulle dress','Soft pink tiers with a floral bodice.'],
-        ['Emerald silk dress','Puffed sleeves and a gold waistband.'],
-        ['Lilac floral dress','A violet floral print with a rosette at the waist.'],
-        ['Navy bow dress','Gold flowers on navy with a satin bow.']
-      ]
-    }
-  ];
+  const categories=window.rackCatalog.map(category=>({...category,pieces:[],fitting:[]}));
 
   function crop(element, file, x, y, width, height) {
     const style = element.style;
@@ -95,38 +20,28 @@
     style.backgroundPosition = 100 * x / (1536 - width) + '% ' + (y ? 100 * y / (1024 - height) : 0) + '%';
   }
 
-  // Keep the rail selectable even when a whole sheet is missing.
-  const sheets = new Map();
-  function checkSheet(file, art) {
-    if (!sheets.has(file)) {
-      const image = new Image();
-      sheets.set(file,new Promise(resolve => {
-        image.onload = () => resolve(true);
-        image.onerror = () => resolve(false);
+  function setPieces(rows){
+    categories.forEach((category,i)=>{
+      const pieces=rows.filter(row=>row.category===category.id).map((row,order)=>({
+        ...row, name:row.title, category, order,
+        // The fitting textures use the index from the original photo sheet.
+        index:row.image?null:Number(row.id.split('-').pop())
       }));
-      image.src = 'assets/rack/' + file + '.webp';
-    }
-    art.dataset.sheet = file;
-    sheets.get(file).then(loaded => {
-      if (!loaded && art.dataset.sheet === file) art.classList.add('missing');
+      category.pieces=pieces;
+      category.fitting=pieces;
+      filters[i].querySelector('span').textContent=pieces.length;
     });
+    if(active) {
+      const category=active;
+      active=null;
+      selectCategory(category,false);
+    }
   }
 
-  for (const category of categories) {
-    category.pieces = category.styles.map(([name,notes],index) => ({
-      id:'rack-' + category.id + '-' + index, category, index, name, notes
-    }));
-  }
-  function artwork({category,index}, art = document.createElement('span')) {
-    const extra = index >= 3;
-    const [top,bottom,bounds] = category.sheets[extra ? 1 : 0];
-    const i = extra ? index - 3 : index;
-    const file = category.id + (extra ? '-more' : '');
-    art.className = 'rack-art';
-    checkSheet(file,art);
+  function artwork(piece,art=document.createElement('span')){
+    art.classList.add('rack-art');
     art.setAttribute('aria-hidden','true');
-    crop(art,file,bounds[i],top - 3,bounds[i+1] - bounds[i],bottom - top + 3);
-    return art;
+    return window.rackArt.draw(piece,art);
   }
 
   let active = null;
@@ -152,7 +67,7 @@
   const filters = categories.map(category => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.innerHTML = category.label + ' <span>' + category.pieces.length + '</span>';
+    button.innerHTML = category.label + ' <span>0</span>';
     button.addEventListener('click',() => selectCategory(category,false));
     $('rackFilters').append(button);
     return button;
@@ -258,7 +173,7 @@
         {opacity:0,transform:'translateX(' + offset + 'px) scale(.72) rotate(-9deg) rotateY(79deg)'},
         {opacity:1,transform:'translateX(' + offset * .24 + 'px) translateY(-7%) rotate(3deg) rotateY(-12deg)',offset:.56},
         {opacity:1,transform:'none'}
-      ],{duration:670,delay:i*54,fill:'backwards',easing:'cubic-bezier(.22,.72,.2,1)'});
+      ],{duration:670,delay:Math.min(i,10)*54,fill:'backwards',easing:'cubic-bezier(.22,.72,.2,1)'});
     });
   }
   const entrance = new IntersectionObserver(entries => {
@@ -291,6 +206,10 @@
         return item;
       });
       list.replaceChildren(...items);
+      list.style.setProperty('--pieces',Math.max(1,items.length));
+      display.hidden=!items.length;
+      $('rackStatus').textContent=items.length?'Select a hanger for a closer look':'No garments in this category yet.';
+      selection.querySelector('.rack-disclosure').hidden=!items.length;
       $('rackLabel').textContent = category.label;
       selection.hidden = false;
       display.scrollLeft = 0;
@@ -333,6 +252,8 @@
     $('rackPreviewNotes').textContent = piece.notes;
     $('rackSave').dataset.id = piece.id;
     $('rackTry').dataset.try = piece.id;
+    $('rackTry').hidden=false;
+    $('piecePrev').hidden=$('pieceNext').hidden=piece.category.pieces.length<2;
     preview.dispatchEvent(new Event('piecechange'));
   }
   function fly(back) {
@@ -354,13 +275,13 @@
     source.classList.add('lifted');
     fly(false);
   }
-  function changePiece(direction) {
+  function changePiece(direction,chosen) {
     if (closing) return;
     const pieces = current.category.pieces;
-    const piece = pieces[wrap(current.index + direction,pieces.length)];
+    const piece = chosen || pieces[wrap(current.order + direction,pieces.length)];
     if (list.contains(source)) {
       source.classList.remove('lifted');
-      source = list.children[piece.index].firstElementChild;
+      source = list.children[piece.order].firstElementChild;
       source.classList.add('lifted');
       display.scrollTo({left:source.offsetLeft + source.offsetWidth/2 - display.clientWidth/2,behavior:behavior()});
     }
@@ -397,11 +318,21 @@
 
   // The shared wishlist uses the same IDs and cutouts as the rail.
   window.garmentRail = {
-    pieces:categories.flatMap(category => category.pieces),
-    artwork, open:openPiece,
+    populate(rows){
+      setPieces(rows);
+      return categories.flatMap(category=>category.pieces);
+    },
+    browse(id){
+      const category=categories.find(c=>c.id===id);
+      if(!category)return;
+      selectCategory(category,false);
+      selection.scrollIntoView({behavior:'instant',block:'start'});
+      $('rackName').focus({preventScroll:true});
+    },
+    artwork, open:openPiece, changePiece,
     show(piece) {
       selectCategory(piece.category,false);
-      const button=list.children[piece.index].firstElementChild;
+      const button=list.children[piece.order].firstElementChild;
       button.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
       openPiece(piece,button);
     }

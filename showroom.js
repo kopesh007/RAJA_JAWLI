@@ -293,10 +293,7 @@
     experience.inert = u>0;
     archive.inert = !browsing;
     shop.hidden = !browsing;
-    if (browsing!==archiveLink.hasAttribute('aria-current')) {
-      (browsing ? homeLink : archiveLink).removeAttribute('aria-current');
-      (browsing ? archiveLink : homeLink).setAttribute('aria-current','page');
-    }
+    updateNavigation();
     if (browsing && focusTitle) {
       focusTitle=false;
       $('archiveTitle').focus({preventScroll:true});
@@ -477,13 +474,30 @@
     queue();
   });
 
+  function updateNavigation() {
+    const link=shop.hidden ? homeLink :
+      topbar.querySelector('nav a[href="#'+(shop.dataset.chapter||'collections')+'"]')||archiveLink;
+    const previous=topbar.querySelector('nav [aria-current]');
+    if(link===previous)return;
+    previous?.removeAttribute('aria-current');
+    link.setAttribute('aria-current','page');
+  }
+  const chapterObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting)shop.dataset.chapter=entry.target.id;
+      else if(shop.dataset.chapter===entry.target.id)delete shop.dataset.chapter;
+    }
+    updateNavigation();
+  },{rootMargin:'-40% 0px -59% 0px'});
+  for(const chapter of document.querySelectorAll('.rj-chapter'))chapterObserver.observe(chapter);
+
   function resetEntrance() {
     stop();
     measure();
     shortcut=focusTitle=false;
     velocity=0;
     waitingSince=lastTime=undefined;
-    const target={ '#top-collections':'featuredTitle', '#category-rack':'categoryTitle' }[location.hash];
+    const target={ '#top-collections':'featuredTitle', '#category-rack':'categoryTitle', '#occasion':'occasionTitle', '#films':'filmTitle' }[location.hash];
     const direct=Boolean(target) || location.hash==='#collections';
     archive.classList.toggle('instant',direct);
     time=goal=direct ? beats[last] : 0;
@@ -497,13 +511,13 @@
     }
   }
   function home() {
-    if (['#collections','#top-collections','#category-rack'].includes(location.hash)) {
+    if (['#collections','#top-collections','#category-rack','#occasion','#films'].includes(location.hash)) {
       history.replaceState(null,'',location.pathname+location.search);
     }
     resetEntrance();
     advance.focus({preventScroll:true});
   }
-  window.showroom = {src,stop,tour,home,browse,stillMode:()=>motion.matches||limited};
+  window.showroom = {src,stop,tour,home,browse,resetEntrance,stillMode:()=>motion.matches||limited};
   window.addEventListener('pageshow', e => {
     if (e.persisted) resetEntrance();
   });

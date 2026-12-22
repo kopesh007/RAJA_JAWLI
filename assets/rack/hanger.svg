@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="208" viewBox="0 0 460 208">
+  <defs>
+    <linearGradient id="brass" x2="1" y2=".2">
+      <stop stop-color="#614c37"/><stop offset=".35" stop-color="#e9cc9b"/><stop offset=".6" stop-color="#967049"/><stop offset="1" stop-color="#463721"/>
+    </linearGradient>
+    <linearGradient id="walnut" x2=".1" y2="1">
+      <stop stop-color="#582a15"/><stop offset=".39" stop-color="#ad6a3c"/><stop offset=".8" stop-color="#733715"/><stop offset="1" stop-color="#412314"/>
+    </linearGradient>
+  </defs>
+  <path d="M200 42c0-45 62-47 62-8 0 25-32 27-32 48v20" fill="none" stroke="url(#brass)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M18 193h424" fill="none" stroke="#653418" stroke-width="12"/>
+  <path d="M8 174Q12 159 38 150L206 94Q230 84 254 94L422 150Q448 159 452 174Q463 211 438 201L248 132Q230 126 212 132L22 201Q-3 211 8 174Z" fill="url(#walnut)" stroke="#462614" stroke-width="3"/>
+  <path d="M20 169L214 105Q230 99 246 105L440 169" stroke="#ecc399" stroke-width="3" fill="none" opacity=".56"/>
+</svg>

@@ -139,3 +139,7 @@
   .featured-copy h3 {font-size:clamp(29px,6.4vw,40px)}
   .featured-detail {padding-bottom:env(safe-area-inset-bottom,0px)}
 }
+
+.featured-swatches{display:flex;position:relative;min-width:0;overflow-x:auto;scrollbar-width:none}
+.featured-swatches button{min-width:min(58px,16vw);max-width:10em;overflow-wrap:anywhere;flex:none}
+.featured-detail{overflow-wrap:anywhere}

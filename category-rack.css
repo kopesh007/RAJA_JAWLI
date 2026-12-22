@@ -190,9 +190,10 @@
   --rod:clamp(48px,8svh,90px);
   --size:clamp(270px,min(28vw,43svh),475px);
   display:grid;
-  grid-template-columns:repeat(9,1fr);
+  grid-template-columns:repeat(var(--pieces,9),minmax(0,1fr));
   position:relative;
-  min-width:910px;
+  min-width:min(100%,910px);
+  width:max(100%,calc(var(--size) * .38 * var(--pieces)));
   margin:0;
   padding:var(--rod) 8% calc(var(--size) * .22);
   list-style:none;
@@ -201,7 +202,7 @@
 .rack-list::before {
   content:"";
   position:absolute;
-  left:4%;right:4%;top:var(--rod);
+  inset-inline:min(4%,calc(var(--size) * .15));top:var(--rod);
   height:5px;
   border-radius:10px;
   background:linear-gradient(#895525,#f0d5a3 38%,#987044 64%,#533c28);
@@ -311,7 +312,7 @@
   #rackFilters {gap:4px}
   #rackFilters button {font-size:clamp(.75rem,3.2vw,.92rem);padding:10px 2.6vw}
   #rackFilters span {display:none}
-  .rack-list {--size:min(42svh,79vw,370px);min-width:calc(var(--size) * 3.65);padding-inline:6%}
+  .rack-list {--size:min(42svh,79vw,370px);min-width:100%;width:max(100%,calc(var(--size) * .41 * var(--pieces)));padding-inline:6%}
   .rack-selection .rack-nav {gap:10px}
   #rackStatus {max-width:40vw;font-size:.82rem}
   .rack-preview-inner {max-width:80vw}
@@ -322,3 +323,5 @@
 @media(prefers-reduced-motion:reduce) {
   #category-rack *, .rack-preview::backdrop {animation:none;transition:none}
 }
+
+.rack-preview h3,.rack-preview p{overflow-wrap:anywhere}

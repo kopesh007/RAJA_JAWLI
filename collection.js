@@ -22,41 +22,41 @@
     ['details','A closer look at the border','The models looking down at the gold borders'],
     ['closeup','The final portrait','The two sarees paired with gold jewellery']
   ];
-  const rail=$('collectionRail'), cards=Array.from(rail.children);
-  const edits=cards.map(card=>({
-    id:card.dataset.id, name:card.querySelector('.mood-name').textContent,
-    image:card.querySelector('img').getAttribute('src')
-  }));
-  const catalog=[...looks,...edits,...window.garmentRail.pieces];
-  const lookup = id => catalog.find(look=>look.id===id);
+  const rail=$('collectionRail');
+  const catalog=new Map(looks.map(look=>[look.id,look]));
+  const merchandise=new Map();
+  const lookup = id => catalog.get(id)||merchandise.get(id);
   const featuredStage=$('featuredStage'), featuredSave=$('featuredSave');
-  const featuredLooks=[
-    {
-      id:'wedding', label:'Wedding', colour:'#a13b46', description:'Deep red silk for the wedding day.',
-      drape:'A broad gold border and a long, flowing pallu.',
-      pairing:'Temple jewellery and a fitted red blouse.'
-    },
-    {
-      id:'kanchi', label:'Kanchi', colour:'#a14b75', description:'Magenta and green with a border that catches the light.',
-      drape:'Gold motifs across the folds and a contrasting green pallu.',
-      pairing:'Gold jhumkas and a stack of slim bangles.'
-    },
-    {
-      id:'festive', label:'Festive', colour:'#cf8237', description:'A saffron drape for the warmth of a family celebration.',
-      drape:'Bold colour with soft, sweeping pleats.',
-      pairing:'A gold blouse and delicate earrings.'
-    },
-    {
-      id:'zari', label:'Zari', colour:'#5a8368', description:'Deep green silk with patterned gold zari.',
-      drape:'An ornate border across the shoulder and waist.',
-      pairing:'A maroon blouse and layered gold necklaces.'
-    }
-  ];
+  let cards=[],featuredLooks=[],featuredSlides=[],swatches=[];
 
+  // Product identity belongs to each section. Prepared fitting assets follow
+  // the actual image, so reordering or replacing a photo never swaps outfits.
+  function portraitItem(row,section){
+    const asset=window.showcaseDefaults.products.find(item=>item.image===row.image);
+    const fitId=asset?.id||(row.image.startsWith('media/')?'photo-'+section+'-'+row.id:null);
+    return {...row,name:row.title,fitId};
+  }
+  function renderSilks(items){
+    cards=items.map((item,i)=>{
+      const button=$('silkTemplate').content.firstElementChild.cloneNode(true);
+      button.dataset.id=item.id;
+      button.style.setProperty('--order',Math.min(i,5));
+      const photo=button.querySelector('img');
+      if(i>=6)photo.loading='lazy';
+      photo.src=item.image;
+      button.querySelector('.mood-name').textContent=item.title;
+      return button;
+    });
+    rail.replaceChildren(...cards);
+    rail.parentElement.hidden=!cards.length;
+    if(!cards.length)document.querySelector('#collections .intro-note').textContent='New collections are coming soon.';
+    progress();
+  }
   function progress() {
     const width=rail.clientWidth, range=rail.scrollWidth-width;
     $('prevMood').disabled=rail.scrollLeft<=1;
     $('nextMood').disabled=rail.scrollLeft>=range-1;
+    rail.nextElementSibling.hidden=range<=1;
     if (width && range>0) {
       const bar=rail.nextElementSibling.style;
       bar.setProperty('--portion',100*width/rail.scrollWidth+'%');
@@ -64,6 +64,7 @@
     }
   }
   function slideRail(direction) {
+    if(cards.length<2)return;
     const step=cards[1].offsetLeft-cards[0].offsetLeft;
     rail.scrollBy({left:direction*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
@@ -86,7 +87,7 @@
   function read(key) {
     try {
       const ids = JSON.parse(localStorage.getItem('raja.'+key));
-      if (Array.isArray(ids)) return new Set(ids.filter(id=>key==='bag' ? looks.includes(lookup(id)) : lookup(id)));
+      if (Array.isArray(ids)) return new Set(ids.filter(id=>merchandise.has(id)||(key==='bag' ? looks.includes(lookup(id)) : lookup(id))));
     } catch {}
     return new Set();
   }
@@ -116,15 +117,21 @@
   function photo(look) {
     if (look.category) return '<span class="piece rack-thumb">'+window.garmentRail.artwork(look).outerHTML+'</span>';
     if (look.image) return '<span class="piece"><img src="'+look.image+'" alt=""></span>';
-    return '<span class="piece"><img src="assets/portrait.webp" alt="'+look.name+' saree with a gold border"></span>';
+    return '<span class="piece"><img src="assets/portrait.webp" alt="'+escapeName(look.name)+' saree with a gold border"></span>';
+  }
+  function escapeName(value) {
+    const span=document.createElement('span');
+    span.textContent=value;
+    return span.innerHTML.replaceAll('"','&quot;');
   }
   function favorite(look) {
-    return '<button class="fav" data-action="favorite" data-id="'+look.id+'" aria-pressed="'+saved.has(look.id)+'" aria-label="Save '+look.name+' to wishlist">'+icon('heart')+'</button>';
+    return '<button class="fav" data-action="favorite" data-id="'+look.id+'" aria-pressed="'+saved.has(look.id)+'" aria-label="Save '+escapeName(look.name)+' to wishlist">'+icon('heart')+'</button>';
   }
   function card(look,isBag) {
+    if(merchandise.has(look.id))return window.shopCards.panelCard(merchandise.get(look.id),isBag);
     const action = look.category ? 'garment' : look.image ? 'edit' : 'detail';
     return '<article class="look" data-id="'+look.id+'"><button data-action="'+action+'" data-id="'+look.id+'">'+photo(look)+
-      '<span class="look-title">'+look.name+icon('up-right')+'</span></button>'+favorite(look)+
+      '<span class="look-title">'+escapeName(look.name)+icon('up-right')+'</span></button>'+favorite(look)+
       (isBag?textLink('remove','Remove',look.id):'')+'</article>';
   }
   function grid(kind) {
@@ -139,7 +146,7 @@
   }
   function details(look) {
     const inBag = bag.has(look.id);
-    return '<article class="feature" data-id="'+look.id+'">'+photo(look)+'<h3>'+look.name+'</h3><p>'+look.copy+'</p><p>'+look.pairing+
+    return '<article class="feature" data-id="'+look.id+'">'+photo(look)+'<h3>'+escapeName(look.name)+'</h3><p>'+look.copy+'</p><p>'+look.pairing+
       '</p><div class="item-actions">'+button(inBag?'bag':'add',inBag?'View bag':'Add to bag','bag',look.id)+favorite(look)+
       '<button type="button" class="try-button" data-try="'+look.id+'" aria-haspopup="dialog">'+icon('camera')+'Try On</button></div></article>';
   }
@@ -192,6 +199,7 @@
     portrait.querySelector('img').src=item.image;
     view.setAttribute('aria-label',item.name);
     $('editTry').dataset.try=id;
+    $('editTry').hidden=!item.fitId;
     updateSaveButton();
     control.classList.add('lifted');
     view.showModal();
@@ -252,7 +260,8 @@
         '<h3>Raja Jawli &amp; Readymades</h3><p>Our story begins with a familiar ritual. Take a seat, open a fold of colour and hold the border up to the light.</p>'+
         '<p>In this collection we bring two festive looks together, one in deep plum and the other in peacock green. Follow them from the showroom entrance to the last pleat.</p>'+
         button('film','Watch Film','play');
-      case 'menu': return [['home','Home'],['archive','Collections'],['lookbook','Lookbook'],['story','Our Story'],['tour','Store Tour']].map(
+      case 'menu': return [['home','Home'],['archive','Collections'],['occasion','Occasion edit'],['films','Silk in motion'],['lookbook','Lookbook'],['story','Our Story'],['tour','Store Tour']].filter(
+        ([action])=>!['occasion','films'].includes(action)||!$(action).hidden).map(
         ([action,label])=>'<button class="menu-entry" data-action="'+action+'">'+label+icon('arrow')+'</button>').join('');
       case 'film': return '<video controls playsinline preload="auto" aria-label="A silent journey from the Raja storefront to the festive saree portrait" src="'+showroom.src+'" poster="assets/arrival.webp"></video>';
       case 'lookbook': return slide(id);
@@ -339,7 +348,9 @@
     const tryButton = e.target.closest('[data-try]');
     if (tryButton) {
       showroom.stop();
-      window.tryOn.open(lookup(tryButton.dataset.try));
+      const item=lookup(tryButton.dataset.try);
+      if(item?.fitId)window.tryOn.open({...item,sourceId:item.id,id:item.fitId});
+      else if(item&&(!item.image||item.category))window.tryOn.open(item);
       return;
     }
     const control = e.target.closest('[data-action]');
@@ -347,6 +358,18 @@
     e.preventDefault();
     const {action,id} = control.dataset;
     switch(action) {
+      case 'category-rack': case 'films': case 'occasion':
+        if(panel.open)panel.close();
+        if($('shop').hidden){
+          if(location.hash==='#'+action)showroom.resetEntrance();
+          else location.hash=action;
+        }
+        else {
+          if(location.hash!=='#'+action)window.history.pushState(null,'','#'+action);
+          $(action).scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth'});
+          $(action).querySelector('h2').focus({preventScroll:true});
+        }
+        break;
       case 'garment': window.garmentRail.open(lookup(id),control); break;
       case 'edit': focusCollection(control); break;
       case 'archive':
@@ -354,8 +377,8 @@
         showroom.browse();
         break;
       case 'featured':
-        $('top-collections').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth'});
-        $('featuredTitle').focus({preventScroll:true});
+        $(featuredLooks.length?'top-collections':'category-rack').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth'});
+        $(featuredLooks.length?'featuredTitle':'categoryTitle').focus({preventScroll:true});
         break;
       case 'tour': case 'home': case 'replay':
         if (action!=='home' && showroom.stillMode()) { open('film'); break; }
@@ -391,35 +414,71 @@
     }
   });
 
+  window.showroomSelection={
+    register({silks,drapes,rack,products}){
+      const archive=silks.map(item=>portraitItem(item,'silks'));
+      featuredLooks=drapes.map(item=>portraitItem(item,'drapes'));
+      const pieces=window.garmentRail.populate(rack);
+      for(const item of [...archive,...featuredLooks,...pieces])catalog.set(item.id,item);
+      renderSilks(archive);
+      renderFeatured();
+      merchandise.clear();
+      for(const item of products)merchandise.set('show-'+item.id,{...portraitItem(item,'products'),id:'show-'+item.id});
+      for(const [key,set] of [['saved',saved],['bag',bag]]){
+        for(const id of set)if(!lookup(id))set.delete(id);
+        for(const id of read(key))set.add(id);
+      }
+      badges();
+      resumeSelection();
+    },
+    saved:id=>saved.has('show-'+id),inBag:id=>bag.has('show-'+id),
+    save(id){toggleSaved('show-'+id);},
+    add(id){bag.add('show-'+id);persist();},
+    bag(){open('bag');}
+  };
   $('rackPreview').addEventListener('piecechange',()=>updateSaveLabel($('rackSave')));
 
-  const featuredSlides=featuredLooks.map(({id})=>{
-    const {name,image}=lookup(id);
-    const slide=document.createElement('button');
-    slide.type='button';
-    slide.className='featured-slide';
-    slide.dataset.id=id;
-    slide.innerHTML='<span class="featured-photo"><img alt="" draggable="false" decoding="async">'+
-      '<span class="featured-view" aria-hidden="true">View look '+icon('up-right')+'</span></span>';
-    slide.querySelector('img').src=image;
-    slide.setAttribute('aria-label','Select '+name);
-    featuredStage.append(slide);
-    return slide;
-  });
-  const swatches=featuredLooks.map(({id,label,colour},index)=>{
-    const button=document.createElement('button');
-    button.type='button';
-    button.textContent=label;
-    button.setAttribute('aria-label',lookup(id).name);
-    button.setAttribute('aria-controls','featuredStage');
-    button.style.setProperty('--swatch',colour);
-    button.onclick=()=>selectLook(index);
-    $('featuredSwatches').append(button);
-    return button;
-  });
+  function renderFeatured(){
+    $('top-collections').hidden=!featuredLooks.length;
+    if(!featuredLooks.length){
+      const link=document.querySelector('.featured-link');
+      link.href='#category-rack';
+      link.firstChild.textContent='Browse by category ';
+      return;
+    }
+    $('previousLook').hidden=$('nextLook').hidden=featuredLooks.length<2;
+    featuredSlides=featuredLooks.map(({id})=>{
+      const {name,image}=lookup(id);
+      const slide=document.createElement('button');
+      slide.type='button';
+      slide.className='featured-slide';
+      slide.dataset.id=id;
+      slide.innerHTML='<span class="featured-photo"><img alt="" draggable="false" decoding="async">'+
+        '<span class="featured-view" aria-hidden="true">View look '+icon('up-right')+'</span></span>';
+      const photo=slide.querySelector('img');
+      photo.loading='lazy';
+      photo.src=image;
+      slide.setAttribute('aria-label','Select '+name);
+      featuredStage.append(slide);
+      return slide;
+    });
+    swatches=featuredLooks.map(({id,label,colour},index)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=label;
+      button.setAttribute('aria-label',lookup(id).name);
+      button.setAttribute('aria-controls','featuredStage');
+      button.style.setProperty('--swatch',colour);
+      button.onclick=()=>selectLook(index);
+      $('featuredSwatches').append(button);
+      return button;
+    });
+    selectLook(0);
+  }
   let selectedLook=0;
   function selectLook(index) {
     const count=featuredLooks.length;
+    if(!count)return;
     selectedLook=(index+count)%count;
     const look=featuredLooks[selectedLook], {name}=lookup(look.id);
     featuredSlides.forEach((slide,i)=>{
@@ -430,7 +489,7 @@
       slide.style.setProperty('--offset',distance*78+'%');
       slide.style.setProperty('--drop',depth*2+'%');
       slide.style.setProperty('--tilt',distance*8+'deg');
-      slide.style.setProperty('--scale',1-depth*.21);
+      slide.style.setProperty('--scale',1-Math.min(2,depth)*.21);
       slide.style.setProperty('--depth',count-depth);
       slide.style.setProperty('--visibility',depth>1?0:1);
       slide.setAttribute('aria-hidden',String(depth>1));
@@ -445,6 +504,8 @@
       }
     });
     swatches.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selectedLook)));
+    const picker=$('featuredSwatches'),selected=swatches[selectedLook];
+    if(picker.scrollWidth>picker.clientWidth)picker.scrollTo({left:selected.offsetLeft+(selected.offsetWidth-picker.clientWidth)/2,behavior:reduceMotion.matches?'instant':'smooth'});
     featuredStage.style.setProperty('--look-colour',look.colour);
     $('featuredName').textContent=name;
     $('featuredDescription').textContent=look.description;
@@ -452,6 +513,10 @@
     $('featuredPairing').textContent=look.pairing;
     featuredSave.dataset.id=look.id;
     $('featuredTry').dataset.try=look.id;
+    $('featuredTry').hidden=!look.fitId;
+    $('featuredDrape').parentElement.hidden=!look.drape;
+    $('featuredPairing').parentElement.hidden=!look.pairing;
+    $('featuredDescription').hidden=!look.description;
     updateSaveLabel(featuredSave);
   }
   $('previousLook').onclick=()=>selectLook(selectedLook-1);
@@ -515,17 +580,20 @@
     selectLook(index);
     featuredSlides[index].focus({preventScroll:true});
   });
-  selectLook(0);
-  badges();
-
-  // Resume the file preview at the same product. Only a fresh Try On click
-  // in the hosted page may request the camera.
-  const requested=lookup(new URLSearchParams(location.search).get('product'));
-  if (requested && location.hostname==='127.0.0.1') {
-    window.addEventListener('load',()=>{
-      if (requested.category) window.garmentRail.show(requested);
-      else if (requested.image) focusCollection(cards.find(card=>card.dataset.id===requested.id));
-      else open('detail',requested.id);
-    },{once:true});
+  function resumeSelection(){
+    const params=new URLSearchParams(location.search);
+    const requested=lookup(params.get('product')),category=params.get('category');
+    if(!requested&&!category)return;
+    const show=()=>{
+      if(merchandise.has(requested?.id))window.shopCards.open(requested.id.slice(5));
+      else if(requested?.category)window.garmentRail.show(requested);
+      else if(requested?.image){
+        const source=[...cards,...featuredSlides].find(card=>card.dataset.id===requested.id);
+        if(source)focusCollection(source);
+      }else if(requested)open('detail',requested.id);
+      else if(location.hash==='#category-rack')window.garmentRail.browse(category);
+    };
+    if(document.readyState==='complete')show();
+    else window.addEventListener('load',show,{once:true});
   }
 })();

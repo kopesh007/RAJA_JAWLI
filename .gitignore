@@ -2,3 +2,7 @@
 /motion-study.html
 /RAJA-MOTION-BRIEF.md
 /RAJA-landing*.zip
+/node_modules/
+.env
+.env.*
+/.showroom/

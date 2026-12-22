@@ -17,8 +17,16 @@
   // Archive portraits use the drape closest to the silk in the photograph.
   const archive = {wedding:0,kanchi:5,banarasi:2,festive:9,zari:10,bridal:11,plum:2,green:1};
   function pattern(piece) {
-    const kind = piece.category?.id || 'sarees';
+    const kind = piece.category?.id || piece.fitKind || 'sarees';
     const index = piece.index ?? archive[piece.id];
+    if(piece.image&&(piece.category||piece.id.startsWith('photo-'))){
+      const file='api/try-on/texture/'+encodeURIComponent(piece.id);
+      if(kind==='sarees')return {kind,file,cx:280};
+      const fit=window.garmentFit;
+      const cut=fit.cuts[piece.cut||fit.defaults[kind]];
+      return {kind,file,index:piece.cut==='kurta'?2:0,short:piece.cut==='short',
+        cx:cut.cx,left:cut.x,right:cut.x+cut.width};
+    }
     if (kind === 'sarees') {
       return {kind,index,file:'assets/try-on/drape-'+Math.floor(index/3)+'.webp',cx:[280,758,1240][index%3]};
     }
@@ -159,11 +167,17 @@
       const reach=edge && (side===1 ? edge.right : edge.left);
       const radius=clamp((reach||.18*W)/W+.025,.19,.245);
       const crown=long ? [seam[0],seam[1]*.85] : seam;
-      const rows=[row(start,crown,vertical(first,-.16*W,upper),.14,upper),
+      const rows=[row(start,crown,vertical(first,-.135*W,upper),.118,upper),
         row(mix(start,mid,.21),seam,between(first,elbow,.025),radius,upper),
         row(mix(start,mid,.4),seam,lateral(cap,side*.026*W,upper),radius,upper)];
       if (end) {
-        rows.push(row(mid,seam,elbow,long ? .186 : .15,bend),
+        // Round a bent sleeve across the joint instead of pinching the plaid
+        // into a single sharp corner.
+        const before=between(first,elbow,.76),after=between(elbow,wrist,.22*length);
+        if(long) rows.push(row(mix(start,mid,.78),seam,before,.204,upper));
+        rows.push(row(mid,seam,long?between(elbow,between(before,after),.42):elbow,long ? .19 : .15,bend));
+        if(long) rows.push(row(mix(mid,end,.22),seam,after,.176,lower));
+        rows.push(
           row(mix(mid,end,.78),cuff,between(elbow,wrist,.78*length),.14,lower),
           row(end,cuff,between(elbow,wrist,length),.116,lower));
       } else rows.push(row(mid,cuff,between(first,elbow,length),.158,upper));
@@ -186,7 +200,8 @@
         [bottom,-half,half,between(S,H,1.23*length),this.hip*.53*width,b]
       ]);
       for(const side of [-1,1]) {
-        if(extra) this.sleeve(side,382,523,687,[80,124],[83,124],length,width);
+        if(this.style.short) this.sleeve(side,288,504,0,[158,248],[169,230],.82*length,width);
+        else if(extra) this.sleeve(side,382,523,687,[80,124],[83,124],length,width);
         else this.sleeve(side,288,572,882,[158,248],[169,243],length,width);
       }
     }
@@ -316,8 +331,10 @@
     }`;
   const fragment = `#version 300 es
     precision highp float;
-    uniform sampler2D camera, cloth, mask;
+    uniform sampler2D camera, cloth, mask, parts;
     uniform bool background;
+    uniform vec4 shoulders, waist, shirt;
+    uniform vec3 registration;
     uniform vec2 frameSize, edges;
     uniform vec4 collar;
     uniform vec4 arms[4];
@@ -330,20 +347,66 @@
       float t=clamp(dot(p-segment.xy,d)/max(dot(d,d),1.),0.,1.);
       return 1.-smoothstep(r*.76,r+1.,length(p-segment.xy-t*d));
     }
+    float luma(vec3 rgb) {return dot(rgb,vec3(.25,.6,.15));}
+    // Estimate folds from local contrast rather than tinting the new fabric
+    // with the colour of the old outfit. Suppress printed patterns and noise.
+    float relief(vec2 at,float amount) {
+      float lod=max(0.,log2(max(1.,shoulders.z*.012)));
+      float crease=luma(textureLod(camera,at,lod).rgb);
+      float broad=luma(textureLod(camera,at,lod+2.75).rgb);
+      float contrast=clamp((crease-broad)/(.22+broad),-.4,.23);
+      return 1.+amount*(.52*contrast+.08*(broad-.46));
+    }
     void main() {
-      if(background){color=texture(camera,screen);return;}
+      vec2 pos=screen*frameSize;
+      vec4 region=texture(parts,screen+registration.xy)*registration.z;
+      float garment=smoothstep(.26,.86,region.b);
+      vec2 across=vec2(cos(shoulders.w),sin(shoulders.w));
+      vec2 down=vec2(-across.y,across.x);
+      float height=dot(pos-shoulders.xy,down)/max(waist.z,1.);
+      float side=dot(pos-mix(shoulders.xy,waist.xy,clamp(height,0.,1.)),across)/max(1.,shoulders.z);
+      if(background){
+        color=texture(camera,screen);
+        // Replace exposed edges of the original top, e.g. a loose T-shirt
+        // beyond a fitted sleeve. Only change pixels identified as clothes.
+        if(shirt.y>0. && garment>.01 && height>-.34 && height<1.1 && abs(side)<.94) {
+          float edge=smoothstep(-.34,-.16,height)*(1.-smoothstep(.86,1.02,height));
+          edge*=1.-smoothstep(.76,.94,abs(side));
+          float u=sign(side)*(.8-abs(.8-abs(side)*1.55));
+          vec2 st=vec2(shirt.x+shirt.y*u,mix(shirt.z,shirt.w,clamp(height*.72+.16,0.,1.)));
+          vec3 under=textureLod(cloth,st/vec2(1536.,1024.),1.).rgb;
+          color.rgb=mix(color.rgb,under*.86*relief(screen,1.),garment*edge);
+        }
+        return;
+      }
       vec2 pixel=uv*vec2(1536.,1024.);
       if(pixel.x<edges.x || pixel.x>edges.y) discard;
       // Remove the hanger through the open collar.
-      if(pixel.y<collar.z && abs(pixel.x-collar.x)<collar.w*(collar.z-pixel.y)/(collar.z-collar.y)) discard;
+      if(collar.w>0. && pixel.y<collar.z) {
+        float depth=(collar.z-pixel.y)/(collar.z-collar.y);
+        float opening=shirt.y>0. ? pow(depth,.67) : depth;
+        if(abs(pixel.x-collar.x)<collar.w*opening) discard;
+      }
       vec4 silk=texture(cloth,uv);
       if(silk.a<.02) discard;
-      float front=0.;
-      for(int i=0;i<4;i++) if(radius[i]>0.) front=max(front,capsule(screen*frameSize,arms[i],radius[i]));
+      float front=0., hand=0.;
+      for(int i=0;i<4;i++) if(radius[i]>0.) {
+        float area=capsule(pos,arms[i],radius[i]);
+        front=max(front,area);
+        hand=max(hand,capsule(pos,arms[i],radius[i]*1.65));
+      }
       float person=smoothstep(.2,.65,texture(mask,screen).r);
-      vec3 live=texture(camera,screen).rgb;
-      float ambient=.94+.10*dot(live,vec3(.3,.6,.1));
-      color=vec4(silk.rgb*lighting*ambient,silk.a*(1.-person*front));
+      float skin=smoothstep(.22,.77,region.g);
+      float hair=smoothstep(.17,.79,region.r);
+      float neck=(1.-smoothstep(-.08,.085,height))*(1.-smoothstep(.12,.27,abs(side)));
+      float covered=max(hair,max(neck,hand)*skin);
+      covered=max(covered,hand*smoothstep(.24,.78,region.a));
+      // Use joints as the fallback while the detail model warms up.
+      covered=max(covered,front*person*(1.-garment));
+      float folds=shirt.y>0. ? 1.-.78*smoothstep(.38,.76,height) : 1.;
+      float light=lighting*relief(screen,garment*folds);
+      float contact=1.-.14*max(hand,hair)*(1.-covered);
+      color=vec4(silk.rgb*light*contact,silk.a*(1.-covered));
     }`;
 
   class Mirror {
@@ -351,7 +414,6 @@
       const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:false});
       if (!gl) throw Error('WebGL 2 is required for live fitting.');
       this.gl=gl;
-      this.tailor=new Tailor(style);
       const program=gl.createProgram();
       for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
         const shader=gl.createShader(type);
@@ -373,7 +435,7 @@
         gl.enableVertexAttribArray(attr);
         gl.vertexAttribPointer(attr,size,gl.FLOAT,false,20,offset);
       }
-      this.textures=['camera','cloth','mask'].map((name,i)=>{
+      this.textures=['camera','cloth','mask','parts'].map((name,i)=>{
         const texture=gl.createTexture();
         gl.activeTexture(gl.TEXTURE0+i);
         gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -385,7 +447,18 @@
         return texture;
       });
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+      gl.activeTexture(gl.TEXTURE2);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([255]));
+      this.setGarment(style,image);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    }
+
+    setGarment(style,image) {
+      const gl=this.gl;
+      if(this.tailor) this.tailor.style=style;
+      else this.tailor=new Tailor(style);
       gl.activeTexture(gl.TEXTURE1);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -395,8 +468,30 @@
         :kind==='kidswear' ? (extra?[340,383,45]:index===2?[190,258,63]:[212,293,88]) : [0,0,0];
       gl.uniform4f(this.loc('collar'),cx,...neck);
       gl.uniform2f(this.loc('edges'),style.left??0,style.right??1536);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      this.shirt=kind==='shirts' ? [cx,extra?85:169,extra?389:300,extra?701:931] : [0,0,0,0];
+    }
+
+    // Compensate for the delay of the independent semantic pass. Fade it
+    // out across rapid turns and scene changes instead of leaving a ghost.
+    register(parts,time,width,height) {
+      const t=this.tailor,gl=this.gl;
+      gl.uniform4f(this.loc('shoulders'),t.shoulders.x,t.shoulders.y,t.span,t.shoulderAngle);
+      gl.uniform4f(this.loc('waist'),t.hips.x,t.hips.y,t.torso,0);
+      if(!parts?.pose || time-parts.time>650) {
+        gl.uniform3f(this.loc('registration'),0,0,0);
+        return;
+      }
+      const anchor=between(parts.pose[11],parts.pose[12]);
+      const dx=anchor.x-t.shoulders.x/width,dy=anchor.y-t.shoulders.y/height;
+      const drift=Math.hypot(dx*width,dy*height)/t.span;
+      const weight=clamp(1.6-drift*3,0,1)*clamp((650-time+parts.time)/200,0,1);
+      gl.uniform3f(this.loc('registration'),dx,dy,weight);
+      if(this.partsTime!==parts.time) {
+        gl.activeTexture(gl.TEXTURE3);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,parts.width,parts.height,0,gl.RGBA,
+          gl.UNSIGNED_BYTE,new Uint8Array(parts.pixels.buffer));
+        this.partsTime=parts.time;
+      }
     }
 
     occlusion() {
@@ -429,11 +524,20 @@
       }
       gl.activeTexture(gl.TEXTURE0);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,frame);
+      const {points,mask,parts}=result;
+      const visible=this.tailor.measure(points,mask,w,h,time);
+      if(visible) {
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+        this.register(parts,time,w,h);
+      } else {
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      }
+      gl.uniform4fv(this.loc('shirt'),visible?this.shirt:[0,0,0,0]);
       gl.uniform1i(this.loc('background'),1);
       gl.bufferData(gl.ARRAY_BUFFER,this.frameQuad,gl.STREAM_DRAW);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      const {points,mask}=result;
-      if(!this.tailor.measure(points,mask,w,h,time)) return false;
+      if(!visible) return false;
       if(mask) {
         gl.activeTexture(gl.TEXTURE2);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,mask.width,mask.height,0,gl.RED,gl.UNSIGNED_BYTE,
