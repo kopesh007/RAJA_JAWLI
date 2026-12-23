@@ -288,12 +288,14 @@
     if (shownOffset===offset && !focusTitle) return;
     screens.style.transform = offset ? 'translate3d(0,'+(-offset)+'px,0)' : '';
     shownOffset=offset;
-    viewport.classList.toggle('browsing',browsing);
     archive.classList.toggle('revealed',u>.31);
-    experience.inert = u>0;
-    archive.inert = !browsing;
-    shop.hidden = !browsing;
-    updateNavigation();
+    if (experience.inert !== (u>0)) experience.inert = u>0;
+    if (archive.inert !== !browsing) archive.inert = !browsing;
+    if (shop.hidden === browsing || viewport.classList.contains('browsing') !== browsing) {
+      viewport.classList.toggle('browsing',browsing);
+      shop.hidden = !browsing;
+      updateNavigation();
+    }
     if (browsing && focusTitle) {
       focusTitle=false;
       $('archiveTitle').focus({preventScroll:true});
@@ -455,9 +457,14 @@
     } else if (['Tab','Escape','PageDown','PageUp','Home','End',' ','ArrowUp','ArrowDown'].includes(e.key)) stop();
   });
 
+  let resizeFrame;
   function resize() {
+    if (!resizeFrame) resizeFrame=requestAnimationFrame(refreshLayout);
+  }
+  function refreshLayout() {
+    resizeFrame=0;
     measure();
-    render(framePosition);
+    if (shop.hidden) render(framePosition);
     handoff(clamp((time-walkEnd)/handoffMs));
     if (!guided && beats.includes(goal)) syncScroll(beats.indexOf(goal));
   }
@@ -524,7 +531,20 @@
   window.addEventListener('hashchange',resetEntrance);
   const repeat = $('repeat');
   const labels = repeat.innerHTML;
-  if (repeat.offsetWidth < Math.max(1920,innerWidth)) repeat.innerHTML += labels;
+  const labelWidth=repeat.offsetWidth;
+  if (labelWidth) repeat.innerHTML = labels.repeat(Math.max(1,Math.ceil(Math.max(2560,innerWidth)/labelWidth)));
+  const ribbon=repeat.parentElement;
+  // Maintain the same reading speed regardless of the number of repeats.
+  ribbon.style.animationDuration = (repeat.offsetWidth / 52) + 's';
+  let inView=false;
+  function syncRibbon() {
+    ticker.classList.toggle('idle',!inView || document.hidden);
+  }
+  new IntersectionObserver(([entry]) => {
+    inView=entry.isIntersecting;
+    syncRibbon();
+  }).observe(ticker);
+  document.addEventListener('visibilitychange',syncRibbon);
   const second = repeat.cloneNode(true);
   second.removeAttribute('id');
   repeat.after(second);

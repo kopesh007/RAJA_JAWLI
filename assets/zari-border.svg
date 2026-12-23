@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="20" viewBox="0 0 96 20" fill="none" stroke="#e7b769" stroke-width=".9">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="20" viewBox="0 0 96 20" fill="none" stroke="#ffd9ec" stroke-width=".9">
   <path d="M0 1H96M0 19H96" opacity=".6" stroke-dasharray="2 2"/>
   <path d="M0 5Q10 16 24 16T48 5Q58 16 72 16T96 5M0 15Q10 4 24 4T48 15Q58 4 72 4T96 15" opacity=".65"/>
-  <path d="M0 6L4 10 0 14M96 6L92 10 96 14M48 6L52 10 48 14 44 10Z" fill="#ffdb94"/>
+  <path d="M0 6L4 10 0 14M96 6L92 10 96 14M48 6L52 10 48 14 44 10Z" fill="#fff8fc"/>
   <g id="flower">
-    <path d="M24 16Q18 10 24 3Q30 10 24 16ZM24 16Q14 16 14 6Q21 7 24 16Q27 7 34 6Q34 16 24 16Z" fill="#661329" stroke="#ffda8c"/>
-    <path d="M24 7Q21 11 24 14Q27 11 24 7M10 8L12 10 10 12 8 10ZM38 8L40 10 38 12 36 10Z" fill="#efbc72" stroke="none"/>
+    <path d="M24 16Q18 10 24 3Q30 10 24 16ZM24 16Q14 16 14 6Q21 7 24 16Q27 7 34 6Q34 16 24 16Z" fill="#d50e70" stroke="#fff8fc"/>
+    <path d="M24 7Q21 11 24 14Q27 11 24 7M10 8L12 10 10 12 8 10ZM38 8L40 10 38 12 36 10Z" fill="#fff8fc" stroke="none"/>
   </g>
   <use href="#flower" x="48"/>
 </svg>

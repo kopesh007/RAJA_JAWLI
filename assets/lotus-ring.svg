@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -320 640 640" fill="none" stroke="#d50e70" stroke-width="1.15">
+  <defs>
+    <g id="petal" stroke-linejoin="round">
+      <path d="M-23-235Q-30-263-11-280Q-2-289 0-299Q2-289 11-280Q30-263 23-235"/>
+      <path d="M-16-241Q-18-263 0-280Q18-263 16-241M-10-243Q-9-260 0-268Q9-260 10-243"/>
+      <path d="M-5-242Q0-249 0-257Q0-249 5-242M-22-234Q0-250 22-234"/>
+      <path d="M0-305l3-4-3-5-3 5z" fill="#d50e70"/>
+      <circle cy="-286" r="2"/>
+      <g transform="rotate(7.5)">
+        <path d="M0-246Q-7-268 0-280Q7-268 0-246M0-283v-7"/>
+        <circle cy="-294" r="2.2" fill="#d50e70"/>
+        <path d="M0-227Q-16-233-8-246Q0-244 0-234Q0-244 8-246Q16-233 0-227Z"/>
+      </g>
+    </g>
+    <g id="quarter">
+      <use href="#petal"/><use href="#petal" transform="rotate(15)"/>
+      <use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(45)"/>
+      <use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(75)"/>
+    </g>
+  </defs>
+  <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+  <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+  <circle r="225"/>
+  <circle r="220" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="2.5"/>
+  <circle r="214" stroke-width=".8"/>
+</svg>

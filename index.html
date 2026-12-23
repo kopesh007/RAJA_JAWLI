@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Raja Jawli &amp; Readymades — The Saree Showroom</title>
   <meta name="description" content="Step inside Raja Jawli &amp; Readymades. Explore our saree collections, from Kanchipuram silks to bridal drapes, and take a guided tour of the showroom.">
-  <meta name="theme-color" content="#400b1c">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/raja.svg" type="image/svg+xml">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/identity.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/raja.svg" as="image" fetchpriority="high">
   <link rel="preload" href="assets/silk.webp" as="image">
   <link rel="preload" href="assets/exterior.webp" as="image">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="collections.css">
   <link rel="stylesheet" href="top-collections.css">
@@ -19,6 +20,7 @@
   <link rel="stylesheet" href="try-on.css">
   <link rel="stylesheet" href="showcase.css">
   <link rel="stylesheet" href="showroom-footer.css">
+  <link rel="stylesheet" href="notices.css">
   <script>
     // A double-click should use the same camera-capable origin as Start Showroom.
     if (location.protocol === 'file:') {
@@ -48,21 +50,30 @@
   <script defer src="try-on.js"></script>
   <script defer src="showcase-data.js"></script>
   <script defer src="showcase.js"></script>
+  <script defer src="notices.js"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="camera" viewBox="0 0 24 24"><path d="M3 6.8h4L9 4h6l2 2.8h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
   <!-- The arch and the photo clip share a 200 × 364 coordinate system. -->
   <defs>
-    <linearGradient id="archGold" x2="1" y2=".18">
-      <stop stop-color="#9a5617"/><stop offset=".12" stop-color="#ffdc83"/>
-      <stop offset=".34" stop-color="#c1822e"/><stop offset=".53" stop-color="#ffe9a2"/>
-      <stop offset=".76" stop-color="#c08731"/><stop offset=".91" stop-color="#ffdc83"/>
-      <stop offset="1" stop-color="#a0591b"/>
+    <!-- Colour only the moving silk curtain. The showroom and product media keep their own colours. -->
+    <filter id="silkPink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        1.06   .08   0    0  0
+        -.045  .99   .52  0  0
+         .48   .57   .62  0  0
+         0     0     0    1  0"/>
+    </filter>
+    <linearGradient id="archTrim" x2="1" y2=".18">
+      <stop stop-color="#ad0957"/><stop offset=".12" stop-color="#ffb2d6"/>
+      <stop offset=".34" stop-color="#f97ab2"/><stop offset=".53" stop-color="#fff1fa"/>
+      <stop offset=".76" stop-color="#f97ab2"/><stop offset=".91" stop-color="#ffb2d6"/>
+      <stop offset="1" stop-color="#ad0957"/>
     </linearGradient>
     <linearGradient id="archSilk" x2=".2" y2="1">
-      <stop stop-color="#79132a"/><stop offset=".29" stop-color="#b52033"/>
-      <stop offset=".54" stop-color="#7e1025"/><stop offset="1" stop-color="#570c1c"/>
+      <stop stop-color="#101057"/><stop offset=".29" stop-color="#272879"/>
+      <stop offset=".54" stop-color="#0b0a50"/><stop offset="1" stop-color="#070735"/>
     </linearGradient>
     <path id="archWindow" d="
       M100 33 C96 43 85 44 81 54 C73 50 61 55 58 66
@@ -73,27 +84,27 @@
     <clipPath id="templeWindow" clipPathUnits="objectBoundingBox">
       <use href="#archWindow" transform="scale(.005 .002747253)"/>
     </clipPath>
-    <path id="goldBud" fill="#ffdd8d" d="M0-5Q-5 1 0 5Q5 1 0-5M-2 4Q-6 2-6-2Q-3-1-2 4M2 4Q6 2 6-2Q3-1 2 4"/>
+    <path id="archBud" fill="#fff1fa" d="M0-5Q-5 1 0 5Q5 1 0-5M-2 4Q-6 2-6-2Q-3-1-2 4M2 4Q6 2 6-2Q3-1 2 4"/>
     <g id="archSide">
-      <path d="M100 22 C85 46 16 45 16 111 Q16 120 20 128" stroke="#ffe193" stroke-width="1.4"/>
-      <use href="#goldBud" transform="translate(80 45) rotate(57) scale(.75)"/>
-      <use href="#goldBud" transform="translate(56 57) rotate(54) scale(.8)"/>
-      <use href="#goldBud" transform="translate(32.5 78.5) rotate(36) scale(.78)"/>
-      <path d="M7 129H21 M4 136H17 M6 142H16 M6 343H10" stroke="#ffdc89" stroke-width="2.1"/>
-      <path d="M7.5 145V340" stroke="#ffdf91" stroke-width="1" stroke-dasharray="1 3"/>
-      <path d="M4 350H97 M3 357H97" stroke="#eab960" stroke-width="1.6"/>
+      <path d="M100 22 C85 46 16 45 16 111 Q16 120 20 128" stroke="#fff1fa" stroke-width="1.4"/>
+      <use href="#archBud" transform="translate(80 45) rotate(57) scale(.75)"/>
+      <use href="#archBud" transform="translate(56 57) rotate(54) scale(.8)"/>
+      <use href="#archBud" transform="translate(32.5 78.5) rotate(36) scale(.78)"/>
+      <path d="M7 129H21 M4 136H17 M6 142H16 M6 343H10" stroke="#ffb2d6" stroke-width="2.1"/>
+      <path d="M7.5 145V340" stroke="#ffb2d6" stroke-width="1" stroke-dasharray="1 3"/>
+      <path d="M4 350H97 M3 357H97" stroke="#ffb2d6" stroke-width="1.6"/>
     </g>
   </defs>
   <symbol id="temple" viewBox="0 0 200 364">
-    <path fill="url(#archSilk)" stroke="url(#archGold)" stroke-width="2.8" d="
+    <path fill="url(#archSilk)" stroke="url(#archTrim)" stroke-width="2.8" d="
       M100 16 C87 42 12 42 12 111 Q12 119 16 128 H7 V135 H3 V142 H5 V343 H3 V351 H1.5 V361
       H198.5 V351 H197 V343 H195 V142 H197 V135 H193 V128 H184 Q188 119 188 111
       C188 42 113 42 100 16Z"/>
     <use href="#archSide"/>
     <use href="#archSide" transform="translate(200 0) scale(-1 1)"/>
-    <use href="#archWindow" stroke="#efbc61" stroke-width="7"/>
-    <use href="#archWindow" stroke="#ffe9a8" stroke-width="3"/>
-    <g fill="url(#archGold)" stroke="#a85718" stroke-width=".65">
+    <use href="#archWindow" stroke="#ffb2d6" stroke-width="7"/>
+    <use href="#archWindow" stroke="#fff1fa" stroke-width="3"/>
+    <g fill="url(#archTrim)" stroke="#ad0957" stroke-width=".65">
       <path d="M100 1 C100 5 91 11 100 16 C109 11 100 5 100 1Z"/>
       <path d="M100 17 Q94 11 90 12 Q91 17 100 19 Q109 17 110 12 Q106 11 100 17Z"/>
       <rect x="93" y="18" width="14" height="3.5" rx="1.75"/>
@@ -114,7 +125,13 @@
 </svg>
 
 <div id="intro" role="region" aria-label="Raja Jawli and Readymades">
-  <div id="drape"><div class="identity"></div></div>
+  <div id="drape" aria-hidden="true">
+    <div class="identity">
+      <img src="assets/raja.svg" alt="" width="240" height="210">
+      <strong>RAJA</strong>
+      <span>Jawli &amp; Readymades</span>
+    </div>
+  </div>
   <canvas id="curtain" aria-hidden="true"></canvas>
   <span id="arrivalStatus" class="sr-only" aria-live="polite">Raja Jawli and Readymades</span>
   <button class="entrance-cue" id="advance">
@@ -201,7 +218,7 @@
         </div>
         <div class="ticker">
           <div class="ribbon" aria-hidden="true"><div class="repeat" id="repeat">
-            <span>Raja Jawli &amp; Readymades</span><span>Bridal Silks</span><span>Peacock Green</span><span>Festive Sarees</span><span>Golden Borders</span><span>Deep Plum</span>
+            <span>Raja Jawli &amp; Readymades</span><span>Explore the bridal silks</span><span>Try a look on camera</span><span>Save your favourites</span><span>Watch the drapes in motion</span>
           </div></div>
           <button id="tickerToggle" aria-label="Pause scrolling ribbon"><svg><use href="#pause"/></svg></button>
         </div>
@@ -235,6 +252,14 @@
   <div id="travel" aria-hidden="true"></div>
 </main>
 <div id="shop" hidden>
+<aside class="notices" aria-label="Showroom announcements" hidden>
+  <strong><svg aria-hidden="true"><use href="#lotus"/></svg> Showroom news</strong>
+  <button type="button" aria-label="Previous announcement"><svg class="reverse"><use href="#arrow"/></svg></button>
+  <a id="noticeLink"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <button type="button" aria-label="Next announcement"><svg><use href="#arrow"/></svg></button>
+  <button type="button" aria-label="Pause announcements"><svg><use href="#pause"/></svg></button>
+  <span class="sr-only" role="status"></span>
+</aside>
 <section id="top-collections" aria-labelledby="featuredTitle">
   <div class="featured-inner">
     <header class="featured-heading">

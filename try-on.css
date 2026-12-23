@@ -1,10 +1,10 @@
 .try-actions,.try-button {display:flex;align-items:center;gap:10px;justify-content:center}
 .try-button {
   min-height:var(--button-height,46px);padding:.76em 1.25em;
-  border-radius:50px;color:#441229;background:linear-gradient(115deg,#ffe7ae,#edbd76);
-  font-size:.9rem;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px #490d141a;
+  border-radius:50px;color:#fff;background:var(--raja-pink);
+  font-size:.9rem;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px #09093a1a;
 }
-.try-button:is(:hover,:focus-visible) {background:#ffedc6}
+.try-button:is(:hover,:focus-visible) {background:var(--raja-rose)}
 .featured-detail .try-actions {justify-content:start;flex-wrap:wrap}
 .rack-preview .try-actions {margin:20px auto 0;white-space:nowrap}
 #panelContent .item-actions {flex-wrap:wrap}
@@ -13,14 +13,14 @@
 #fitting {
   position:fixed;inset:0;margin:auto;max-width:none;max-height:none;
   width:min(100%,1120px);height:min(100dvh,950px);
-  padding:0;border:0;color:#fff8ec;background:#290d17;overflow:hidden;
-  box-shadow:0 30px 100px #17071282;overscroll-behavior:contain;
+  padding:0;border:0;color:#fff;background:var(--raja-navy);overflow:hidden;
+  box-shadow:0 30px 100px #05052c82;overscroll-behavior:contain;
 }
 #fitting[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#fitting::backdrop {background:#1b0816c9;backdrop-filter:blur(14px)}
+#fitting::backdrop {background:#05052cc9;backdrop-filter:blur(14px)}
 .fit-bar,#fitAdjust {display:flex;gap:14px;align-items:center;justify-content:space-between}
-.fit-bar {padding:calc(13px + env(safe-area-inset-top)) 4% 13px;background:linear-gradient(115deg,#4a0d20,#2c0c17)}
-.fit-bar small {color:#eabc76;letter-spacing:.17em;font-size:.65rem;font-weight:750;text-transform:uppercase}
+.fit-bar {padding:calc(13px + env(safe-area-inset-top)) 4% 13px;background:linear-gradient(115deg,var(--raja-navy),var(--raja-night))}
+.fit-bar small {color:var(--raja-blush);letter-spacing:.17em;font-size:.65rem;font-weight:750;text-transform:uppercase}
 .fit-bar h2 {font:normal clamp(20px,3.5vw,31px)/1.13 Georgia,serif;margin:.09em 0}
 #fitBrowse {margin-left:auto;display:flex;gap:7px}
 #fitIndex {white-space:nowrap;letter-spacing:.06em}
@@ -28,27 +28,27 @@
   display:grid;place-items:center;
   width:46px;height:46px;flex:none;border:1px solid #fff6;border-radius:50%;
 }
-#fitClose:hover,#fitFlip:hover,#fitBrowse button:hover {background:var(--wine)}
-#fitStage {position:relative;isolation:isolate;background:radial-gradient(ellipse,#531928,#160b10 72%);overflow:hidden}
+#fitClose:hover,#fitFlip:hover,#fitBrowse button:hover {background:var(--raja-pink)}
+#fitStage {position:relative;isolation:isolate;background:radial-gradient(ellipse,#201e63,var(--raja-night) 72%);overflow:hidden}
 #fitFeed,#fitMirror {position:absolute;inset:0;object-fit:contain;width:100%;height:100%;pointer-events:none}
 #fitFeed {opacity:0}
 #fitStage.preparing #fitFeed {opacity:1}
 #fitStage.selfie :is(#fitFeed,#fitMirror) {transform:scaleX(-1)}
-#fitFlip {position:absolute;bottom:16px;right:16px;background:#210318b0}
+#fitFlip {position:absolute;bottom:16px;right:16px;background:#05052cb0}
 #fitFlip svg {width:23px;height:23px}
 .fit-message {
   position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(80%,445px);
   text-align:center;font-size:1rem;line-height:1.6;text-wrap:balance;
 }
 #fitStage:is(.streaming,.preparing) .fit-message {
-  top:12px;translate:-50% 0;background:#1a0a11d9;border:1px solid #fff3;
+  top:12px;translate:-50% 0;background:#05052cd9;border:1px solid #fff3;
   width:max-content;max-width:90%;border-radius:24px;padding:7px 16px;font-size:.8rem;
 }
 #fitStage.tracking .fit-message {opacity:0;pointer-events:none}
 .fit-message {max-height:94%;overflow:auto}
-#fitCompare {position:absolute;bottom:16px;left:16px;background:#210318c9;color:#fff7e9;
+#fitCompare {position:absolute;bottom:16px;left:16px;background:#05052cc9;color:#fff;
   min-height:44px;padding:0 17px;border-radius:24px;border:1px solid #fff6;font-size:.82rem;font-weight:700}
-#fitCompare[aria-pressed=true] {color:#361020;background:#ffda99}
+#fitCompare[aria-pressed=true] {color:var(--raja-navy);background:var(--raja-blush)}
 #fitStage.original #fitFeed {opacity:1}
 #fitStage.original #fitMirror,#fitStage.original .fit-message {visibility:hidden}
 #fitCloudView,#fitCloudView canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -65,43 +65,43 @@
 #fitStage.selfie #fitCloudView .xmax-view video {transform:none}
 #fitCloudView .xmax-view canvas {position:static}
 #fitModes {display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto 4px}
-#fitModes [role=group] {display:flex;padding:3px;border-radius:28px;background:#18070e;border:1px solid #eabc7640}
+#fitModes [role=group] {display:flex;padding:3px;border-radius:28px;background:var(--raja-night);border:1px solid #ffb3da40}
 #fitModes button {
   min-height:36px;border-radius:22px;font:650 .82rem/1.25 Manrope,sans-serif;
-  color:#ffe7c0;white-space:nowrap;padding:7px 16px;
+  color:#fff;white-space:nowrap;padding:7px 16px;
 }
 #fitModes button {display:flex;align-items:center;justify-content:center;gap:6px}
-#fitModes button[aria-pressed=true] {background:linear-gradient(110deg,#ffe7ae,#edbd76);color:#421427}
+#fitModes button[aria-pressed=true] {background:var(--raja-pink);color:#fff}
 #fitModes :focus-visible {outline:2px solid #fff;outline-offset:2px}
 #fitModes svg {width:16px;height:16px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round}
 #fitModes[hidden],#fitCloudView[hidden] {display:none}
 #fitInfo {max-width:670px;margin:auto}
 #fitCloudPanel {
   position:absolute;inset:auto 0 12px;margin:auto;max-height:calc(100% - 24px);overflow:auto;
-  width:min(436px,95%);padding:18px 20px;color:#fff5df;background:#300e1afa;
-  border:1px solid #eabc7666;border-radius:20px;box-shadow:0 10px 35px #12020966;
+  width:min(436px,95%);padding:18px 20px;color:#fff;background:#0e0e47fa;
+  border:1px solid #fad2e866;border-radius:20px;box-shadow:0 10px 35px #02021e66;
 }
-#fitCloudPanel h3 {margin:0 28px 0 0;color:#ffda99;font:normal 1.32rem/1.15 Georgia,serif}
+#fitCloudPanel h3 {margin:0 28px 0 0;color:var(--raja-blush);font:normal 1.32rem/1.15 Georgia,serif}
 #fitCloudPanel p {margin:8px 0 0;font-size:.84rem;line-height:1.45}
 #fitCloudDismiss {position:absolute;right:5px;top:6px;width:42px;height:42px;display:grid;place-items:center}
 #fitCloudDismiss svg {width:18px;height:18px;stroke:currentColor;fill:none}
 #fitCloudStart,#fitCloudKey {
   display:inline-block;margin-top:14px;padding:11px 18px;font-size:.85rem;font-weight:750;
-  border-radius:22px;background:#ffda99;color:#361020;text-decoration:none;
+  border-radius:22px;background:var(--raja-blush);color:var(--raja-navy);text-decoration:none;
 }
 #fitCloudStart[hidden],#fitCloudKey[hidden],#fitCloudPanel[hidden] {display:none}
-#fitModes [aria-expanded=true] {box-shadow:inset 0 0 0 1px #ffda99}
+#fitModes [aria-expanded=true] {box-shadow:inset 0 0 0 1px var(--raja-blush)}
 #fitModes [aria-busy=true] {opacity:.7}
 #fitStage:has(#fitCloudPanel:not([hidden])) :is(#fitCompare,#fitFlip) {visibility:hidden}
-#fitRetry {margin-top:18px;background:#ffd993;color:#3c0818;border-radius:30px;font-weight:800;padding:12px 24px}
+#fitRetry {margin-top:18px;background:var(--raja-blush);color:var(--raja-navy);border-radius:30px;font-weight:800;padding:12px 24px}
 #fitLocalLink {width:fit-content;margin:20px auto;text-decoration:none}
-#fitLocal p {font-size:.85rem;color:#eed5c9}
+#fitLocal p {font-size:.85rem;color:#e2e2fa}
 #fitting footer {padding:10px 4% calc(12px + env(safe-area-inset-bottom));text-align:center}
-#fitInfo {font-size:clamp(.72rem,1.2vw,.84rem);color:#eed5c9}
+#fitInfo {font-size:clamp(.72rem,1.2vw,.84rem);color:#e2e2fa}
 #fitAdjust {max-width:640px;margin:0 auto 7px}
 #fitAdjust label {font-weight:650;display:flex;align-items:center;gap:12px;min-width:0;font-size:.85rem}
-#fitAdjust input {min-width:0;width:100%;height:38px;accent-color:#ffd08a;cursor:pointer;margin:0}
-#fitReset {color:#ffda99;font-weight:700;padding:10px 4px;font-size:.86rem}
+#fitAdjust input {min-width:0;width:100%;height:38px;accent-color:var(--raja-blush);cursor:pointer;margin:0}
+#fitReset {color:var(--raja-blush);font-weight:700;padding:10px 4px;font-size:.86rem}
 @media(max-width:520px) {
   #fitModes {gap:5px;flex-wrap:wrap}
   #fitModes button {padding:7px 10px;font-size:.76rem}
